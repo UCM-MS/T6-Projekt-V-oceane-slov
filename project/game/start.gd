@@ -100,6 +100,10 @@ func _on_dive_pressed() -> void:
 	get_tree().change_scene_to_file("res://large_dive.tscn")
 
 
+func _on_tutorial_pressed() -> void:
+	get_tree().change_scene_to_file("res://tutorial_dive.tscn")
+
+
 func _on_tile_boundaries_toggled(enabled: bool) -> void:
 	%MenuHint.visible = GameSettings.save_tile_boundaries(enabled) != OK
 

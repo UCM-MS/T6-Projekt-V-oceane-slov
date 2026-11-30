@@ -2,6 +2,14 @@ extends RefCounted
 
 const SURFACE_Y := 64.0
 const SWIM_BOUNDS := Rect2(218.0, SURFACE_Y, 4542.0, 1028.0)
+const SKY_TOP := -360.0
+
+
+static func draw_water_surface(canvas: CanvasItem, width: float) -> void:
+	canvas.draw_rect(Rect2(0.0, SKY_TOP, width, SURFACE_Y - SKY_TOP), Color(0.43, 0.68, 0.78))
+	canvas.draw_rect(Rect2(0.0, SURFACE_Y, width, 42.0), Color(0.1, 0.38, 0.48))
+	canvas.draw_line(Vector2(0.0, SURFACE_Y), Vector2(width, SURFACE_Y),
+			Color(0.59, 0.87, 0.88), 3.0)
 
 
 static func add_terrain_collision(terrain: StaticBody2D, polygon: PackedVector2Array) -> void:

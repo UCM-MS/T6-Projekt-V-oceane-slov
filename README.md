@@ -4,6 +4,7 @@
 
 ## Čo hra ponúka
 
+- **Tutoriál** v hlavnom menu. Vyskúšaš si plávanie a jednu pravopisnú otázku pri rybe. Po správnej odpovedi môžeš prejsť na veľkú mapu.
 - **Voľné plávanie** po generovanej mape s plytčinami, členitým dnom a jaskyňami. Žralok môže vyskočiť nad hladinu a pri dopade spraví šplech.
 - **Morské tvory** rozmiestnené po celej mape. V každom úseku plávajú dve ryby a jedna medúza a po dne chodí jeden krab.
 - **Výprava za pokladom.** Na minimape vidíš okolie žraloka. Keď je cieľ ďalej, šípka na okraji ukazuje smer k vraku alebo truhle.

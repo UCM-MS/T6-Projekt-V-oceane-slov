@@ -26,7 +26,6 @@ const CAVE_SHAFT := preload("res://map_tiles/cave_shaft.tscn")
 const CAVE_END := preload("res://map_tiles/cave_end.tscn")
 const CAVE_TUNNEL := preload("res://map_tiles/cave_tunnel.tscn")
 const KELP_BED := preload("res://map_tiles/kelp_bed.tscn")
-const SKY_TOP := -360.0
 const CRAB_CAP_MARGIN := 65.0
 ## Spawn markers are Marker2D children of tile scenes, put in one of these groups.
 const SPAWN_WRECK := &"spawn_wreck"
@@ -334,11 +333,7 @@ func crab_walk_bounds(bounds: Rect2) -> Rect2:
 func _draw() -> void:
 	if seabed.is_empty():
 		return
-	var surface_y := DiveGeometry.SURFACE_Y
-	var width := world_bounds.size.x
-	draw_rect(Rect2(0.0, SKY_TOP, width, surface_y - SKY_TOP), Color(0.43, 0.68, 0.78))
-	draw_rect(Rect2(0.0, surface_y, width, 42.0), Color(0.1, 0.38, 0.48))
-	draw_line(Vector2(0.0, surface_y), Vector2(width, surface_y), Color(0.59, 0.87, 0.88), 3.0)
+	DiveGeometry.draw_water_surface(self, world_bounds.size.x)
 	draw_colored_polygon(seabed, Color(0.18, 0.23, 0.25))
 	for cave in caves:
 		draw_colored_polygon(cave.interior, Color(0.071, 0.105, 0.123))

@@ -69,6 +69,11 @@ custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "Vstúpiť do vody"
 
+[node name="TutorialButton" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Tutoriál"
+
 [node name="SettingsButton" type="Button" parent="Menu"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
@@ -210,4 +215,5 @@ text = "Hotovo"
 [connection signal="pressed" from="Summary/Margin/Content/Actions/SummaryReplay" to="." method="_on_dive_pressed"]
 [connection signal="pressed" from="Summary/Margin/Content/Actions/SummaryDone" to="." method="_on_summary_done_pressed"]
 [connection signal="pressed" from="Menu/DiveButton" to="." method="_on_dive_pressed"]
+[connection signal="pressed" from="Menu/TutorialButton" to="." method="_on_tutorial_pressed"]
 [connection signal="toggled" from="Menu/TileBoundaries" to="." method="_on_tile_boundaries_toggled"]

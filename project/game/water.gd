@@ -44,13 +44,19 @@ var challenge := {}
 @onready var continue_button: Button = %Continue
 
 
-func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2Array,
-		swim_floor: PackedVector2Array) -> void:
+func _load_questions() -> bool:
 	question_pool = WordGroups.load_questions()
 	if question_pool.is_empty():
 		push_error("Slovník neobsahuje otázky pre zvolené skupiny.")
 		set_physics_process(false)
 		progress.text = "Otázky sa nepodarilo načítať."
+		return false
+	return true
+
+
+func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2Array,
+		swim_floor: PackedVector2Array) -> void:
+	if not _load_questions():
 		return
 	var section_width := bounds.size.x / section_count
 	for section in range(section_count):
@@ -306,12 +312,16 @@ func _continue_swimming() -> void:
 	else:
 		await _animate_escape(active_creature)
 
-	_place_creature(active_creature)
-	active_creature.show()
+	_finish_encounter(active_creature)
 	active_creature = null
 	resolving_answer = false
 	set_physics_process(true)
 	shark.set_physics_process(true)
+
+
+func _finish_encounter(creature: Fish) -> void:
+	_place_creature(creature)
+	creature.show()
 
 
 func _input(event: InputEvent) -> void:

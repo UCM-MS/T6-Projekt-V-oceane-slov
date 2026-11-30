@@ -13,7 +13,6 @@ const CREATURES_PER_SECTION := {
 	preload("res://quiz_jellyfish.tscn"): 1,
 }
 const SPAWN_DISTANCE := 190.0
-const Minimap = preload("res://minimap.gd")
 
 var active_creature: Fish
 var resolving_answer := false
@@ -41,7 +40,6 @@ var challenge := {}
 @onready var hint_label: Label = %HintLabel
 @onready var feedback: Label = %Feedback
 @onready var continue_button: Button = %Continue
-@onready var minimap: Minimap = $HUD/Minimap
 
 
 func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2Array,

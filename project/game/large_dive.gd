@@ -4,10 +4,12 @@ const DiveGeometry = preload("res://dive_geometry.gd")
 const LargeMap = preload("res://large_map.gd")
 const GameSettings = preload("res://game_settings.gd")
 const TreasureQuest = preload("res://treasure_quest.gd")
+const Minimap = preload("res://minimap.gd")
 
 @onready var map: LargeMap = $World/LargeMap
 @onready var quest: TreasureQuest = $World/TreasureQuest
 @onready var objective: Label = $HUD/Objective
+@onready var minimap: Minimap = $HUD/Minimap/Map
 
 
 func _ready() -> void:

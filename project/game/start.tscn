@@ -69,11 +69,6 @@ custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "Vstúpiť do vody"
 
-[node name="LargeMapButton" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-text = "Veľká mapa (WIP)"
-
 [node name="SettingsButton" type="Button" parent="Menu"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
@@ -82,7 +77,7 @@ text = "Nastavenia"
 [node name="TileBoundaries" type="CheckButton" parent="Menu"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-tooltip_text = "Zobrazí začiatky a konce dielov vo Veľkej mape (WIP)."
+tooltip_text = "Zobrazí začiatky a konce dielov mapy."
 text = "Hranice dielov mapy"
 
 [node name="MenuHint" type="Label" parent="Menu"]
@@ -141,6 +136,5 @@ text = "Hotovo"
 
 [connection signal="pressed" from="Menu/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Settings/Margin/Content/Done" to="." method="_on_done_pressed"]
-[connection signal="pressed" from="Menu/DiveButton" to="." method="_on_dive_pressed" binds= ["res://water.tscn"]]
-[connection signal="pressed" from="Menu/LargeMapButton" to="." method="_on_dive_pressed" binds= ["res://large_dive.tscn"]]
+[connection signal="pressed" from="Menu/DiveButton" to="." method="_on_dive_pressed"]
 [connection signal="toggled" from="Menu/TileBoundaries" to="." method="_on_tile_boundaries_toggled"]

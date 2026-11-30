@@ -21,8 +21,8 @@ func _ready() -> void:
 	$Menu/DiveButton.grab_focus()
 
 
-func _on_dive_pressed(scene_path: String) -> void:
-	get_tree().change_scene_to_file(scene_path)
+func _on_dive_pressed() -> void:
+	get_tree().change_scene_to_file("res://large_dive.tscn")
 
 
 func _on_tile_boundaries_toggled(enabled: bool) -> void:

@@ -1,6 +1,6 @@
 # Zmeny: výprava za pokladom a minimapa (Veľká mapa)
 
-Výprava za pokladom je vo „Veľkej mape (WIP)“. Minimapa je v oboch režimoch, aj v klasickom „Vstúpiť do vody“.
+Tlačidlo „Vstúpiť do vody“ spúšťa výpravu na generovanej mape. Pôvodná statická mapa bola odstránená.
 
 ## Čo pribudlo v hre
 
@@ -14,10 +14,9 @@ Výprava za pokladom je vo „Veľkej mape (WIP)“. Minimapa je v oboch režimo
 - Otázky sa berú zo slovníka podľa nastavení (spoluhlásky). V jednej úlohe sa slovo neopakuje. Chybné slová sa precvičujú ako pri zvieratkách.
 - Vľavo hore je riadok s aktuálnym cieľom výpravy.
 
-**Minimapa** (vpravo dole, v oboch mapách)
-- Celý profil dna vrátane jaskýň, hladina, bodka žraloka a rámik práve viditeľnej časti mapy.
-- Vo Veľkej mape aj značky vraku a truhly.
-- Minimapa je v spoločnej scéne `dive.tscn`. Každá mapa jej pri štarte odovzdá hranice sveta a polygóny dna a jaskýň (`minimap.setup(...)`).
+**Minimapa** (vpravo dole)
+- Výrez dna vrátane jaskýň a hladiny sleduje žraloka a pri okrajoch zostáva v hraniciach mapy.
+- Keď je vrak alebo truhla vo výreze, značka ukazuje ich polohu. Keď je aktuálny cieľ mimo výrezu, šípka na okraji ukazuje smer k nemu.
 
 **Preddefinované miesta spawnu v dlaždiciach**
 - Dlaždice v `map_tiles/` majú `Marker2D` body v skupinách:
@@ -34,14 +33,13 @@ Nové:
 - `quest_site.gd`: spoločný skript vraku a truhly (pulzovanie, otvorenie, zrkadlenie)
 - `wreck.tscn`: vrak (kresba prevzatá z `dive_regions.tscn`)
 - `chest.tscn`: truhla (zatvorená aj otvorená)
-- `minimap.gd`: minimapa (nezávislá od typu mapy)
+- `minimap.gd`: výrez mapy a značky cieľov
 
 Upravené:
 - `water.gd`: kvíz vie položiť viac otázok za sebou ako jednu úlohu, počítanie bonusových bodov a perál
 - `large_map.gd`: zber miest spawnu z dlaždíc a výber miesta pre vrak a truhlu
 - `large_dive.gd`, `large_dive.tscn`: spustenie výpravy, nastavenie minimapy, riadok s cieľom
-- `dive.tscn`: pridaný uzol minimapy do HUD (zdieľajú ho obe mapy)
-- `test_dive.gd`: nastavenie minimapy pre klasickú mapu
+- `dive.tscn`: minimapa v HUD s orezaním terénu na výrez
 - `map_tiles/*.tscn`: pridané body spawnu
 
 ## Testovanie

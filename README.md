@@ -23,7 +23,7 @@ Ponor nemá časový limit ani povinný počet otázok. Hra priebežne zobrazuje
 | Sledovanie kurzora | Podržanie ľavého tlačidla |
 | Výskok | Rozplávaj sa smerom k hladine klávesnicou alebo nasmeruj žraloka myšou nad hladinu |
 | Odpoveď | Kláves `i`, `í`, `y`, `ý` alebo kliknutie na možnosť |
-| Návrat do menu | `Esc` alebo tlačidlo **Späť do menu** |
+| Pauza a návrat do hlavného menu | `Esc` alebo tlačidlo **Pauza** |
 
 ## Spustenie
 

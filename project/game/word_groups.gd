@@ -33,7 +33,9 @@ static func load_questions() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if database is Dictionary:
 		for consonant in selected:
-			result.append_array(database.get(consonant, []))
+			for entry: Dictionary in database.get(consonant, []):
+				entry["consonant"] = consonant
+				result.append(entry)
 	return result
 
 

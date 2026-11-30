@@ -2,6 +2,7 @@ extends Node2D
 
 const ENCOUNTER_DISTANCE := 68.0
 const WordGroups = preload("res://word_groups.gd")
+const START_SCENE := preload("res://start.tscn")
 const Fish = preload("res://quiz_fish.gd")
 const Crab = preload("res://quiz_crab.gd")
 const Jellyfish = preload("res://quiz_jellyfish.gd")
@@ -26,6 +27,7 @@ var question_index := 0
 var score := 0
 var bonus_points := 0
 var pearls := 0
+var mistakes: Dictionary[String, Dictionary] = {}
 
 ## A task of several questions (e.g. the captain's log); empty during normal swimming.
 ## Keys: title, item, count, needed, intro, answered, correct, used, on_finish, passed.
@@ -194,6 +196,8 @@ func _show_answer(letter: String) -> void:
 		score += 1
 		feedback.text = "Správne! %s (+1 bod)" % entry["word"]
 	else:
+		var words: Dictionary = mistakes.get_or_add(entry["consonant"], {})
+		words[entry["word"]] = words.get(entry["word"], 0) + 1
 		feedback.text = "Nesprávne. Správne slovo je %s." % entry["word"]
 
 	feedback.text += "\n" + entry["explanation"]
@@ -308,3 +312,13 @@ func _input(event: InputEvent) -> void:
 		if letter in ["i", "í", "y", "ý"]:
 			get_viewport().set_input_as_handled()
 			_show_answer(letter)
+
+
+func _return_to_menu() -> void:
+	var menu = START_SCENE.instantiate()
+	menu.set_dive_summary(score, question_index, mistakes)
+	var tree := get_tree()
+	if tree.change_scene_to_node(menu) == OK:
+		tree.paused = false
+	else:
+		menu.free()

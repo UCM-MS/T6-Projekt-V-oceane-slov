@@ -28,9 +28,3 @@ func _resume() -> void:
 	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
 		previous_focus.grab_focus()
 	previous_focus = null
-
-
-func _return_to_menu() -> void:
-	var tree := get_tree()
-	if tree.change_scene_to_file("res://start.tscn") == OK:
-		tree.paused = false

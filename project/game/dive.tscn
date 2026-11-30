@@ -276,7 +276,7 @@ text = "Späť do hlavného menu"
 
 [connection signal="pressed" from="Navigation/PauseButton" to="Pause" method="open_pause"]
 [connection signal="pressed" from="Pause/Shade/Panel/Margin/Content/ResumeButton" to="Pause" method="_resume"]
-[connection signal="pressed" from="Pause/Shade/Panel/Margin/Content/MenuButton" to="." method="_return_to_menu"]
+[connection signal="pressed" from="Pause/Shade/Panel/Margin/Content/MenuButton" to="." method="_show_dive_summary"]
 [connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Answers/AnswerI" to="." method="_show_answer" binds= ["i"]]
 [connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Answers/AnswerY" to="." method="_show_answer" binds= ["y"]]
 [connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Continue" to="." method="_continue_swimming"]

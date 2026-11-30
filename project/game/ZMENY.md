@@ -7,10 +7,10 @@ Tlačidlo „Vstúpiť do vody“ spúšťa výpravu na generovanej mape. Pôvod
 **Výprava za pokladom (viackrokový encounter)**
 1. Na mape sa objaví potopený vrak (pulzuje a na minimape je hnedá značka).
 2. Pri vraku sa otvorí úloha „Kapitánov denník“: 3 vety, treba aspoň 2 správne.
-3. Po splnení sa ukáže truhla (väčšinou v jaskyni) a na minimape sa objaví zlatá značka.
+3. Po splnení sa ukáže truhla v jaskyni alebo na otvorenom morskom dne a na minimape sa objaví zlatá značka.
 4. Pri truhle sa otvorí úloha „Zámok truhly“: 3 vety, všetky musia byť správne.
-5. Odmena: truhla sa otvorí, hráč dostane perlu a 5 bonusových bodov (v hornom riadku pribudne „Perly: 1“).
-- Ak úlohu nesplní, môže to skúsiť znova, keď odpláva kúsok preč a vráti sa.
+5. Po otvorení truhly sa zobrazí výsledok s perlou, 5 bonusovými bodmi a prehľadom ponoru. Hráč môže začať nový ponor alebo sa vrátiť do hlavného menu.
+- Po prvom neúspechu hráč môže hneď stlačiť **Skúsiť znova**. Po druhom sa vrak aj truhla objavia na nových miestach a výprava pokračuje od vraku.
 - Otázky sa berú zo slovníka podľa nastavení (spoluhlásky). V jednej úlohe sa slovo neopakuje. Chybné slová sa precvičujú ako pri zvieratkách.
 - Vľavo hore je riadok s aktuálnym cieľom výpravy.
 
@@ -22,8 +22,8 @@ Tlačidlo „Vstúpiť do vody“ spúšťa výpravu na generovanej mape. Pôvod
 - Dlaždice v `map_tiles/` majú `Marker2D` body v skupinách:
   - `spawn_wreck`: rovné dno pre vrak (basin, spodok útesu a strmého svahu),
   - `spawn_chest`: miesta v jaskyniach (tunel, odbočka tunela, slepý koniec),
-  - `spawn_chest_alt`: záložné miesta mimo jaskýň (medzi riasami, na útese, na šelfe).
-- Generátor ich zozbiera z položených dlaždíc (aj zo zrkadlovo otočených) a vyberie miesto pre vrak a truhlu (truhla aspoň 3 dlaždice od vraku, prednostne v jaskyni).
+  - `spawn_chest_alt`: miesta mimo jaskýň (napríklad na útese, šelfe alebo svahu).
+- Každý z troch prechodov medzi hĺbkami má miesto pre vrak aj truhlu. Generátor zozbiera miesta zo všetkých položených dlaždíc vrátane zrkadlovo otočených a pri presune vynechá predchádzajúce polohy.
 - Nové miesto pridáš tak, že do dlaždice v editore vložíš `Marker2D` a dáš ho do jednej z týchto skupín.
 
 ## Súbory
@@ -43,7 +43,7 @@ Upravené:
 - `map_tiles/*.tscn`: pridané body spawnu
 
 ## Testovanie
-Hra bola spustená v Godot 4.7. Automatický test prešiel celú výpravu (zlyhanie, opakovanie, vrak, truhla, odmena) na 150 náhodne vygenerovaných mapách bez chyby.
+V Godote 4.7.2 bol overený druhý pokus pri oboch úlohách, presun po dvoch neúspechoch a získanie odmeny. Kontrola 256 vygenerovaných máp overila počet a prístupnosť miest aj výber nových polôh pre oba objekty.
 
 ## Na dohodnutie
 - Je výprava jedna na mapu, alebo sa má po otvorení truhly spustiť ďalšia?

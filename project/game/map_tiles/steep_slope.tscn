@@ -19,3 +19,6 @@ default_color = Color(0.47, 0.59, 0.52, 1)
 
 [node name="WreckSpot" type="Marker2D" parent="." groups=["spawn_wreck"]]
 position = Vector2(800, 905)
+
+[node name="ChestSpot" type="Marker2D" parent="." groups=["spawn_chest_alt"]]
+position = Vector2(150, 432)

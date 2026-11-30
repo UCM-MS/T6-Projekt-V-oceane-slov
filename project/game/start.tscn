@@ -156,11 +156,27 @@ theme_override_constants/margin_bottom = 20
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Heading" type="Label" parent="Summary/Margin/Content"]
+[node name="SummaryHeading" type="Label" parent="Summary/Margin/Content"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Prehľad ponoru"
 horizontal_alignment = 1
+
+[node name="SummaryReward" type="Label" parent="Summary/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="SummarySubtitle" type="Label" parent="Summary/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Prehľad ponoru"
 
 [node name="SummaryDetails" type="RichTextLabel" parent="Summary/Margin/Content"]
 unique_name_in_owner = true
@@ -170,7 +186,19 @@ focus_mode = 2
 theme_override_font_sizes/normal_font_size = 18
 theme_override_font_sizes/bold_font_size = 18
 
-[node name="SummaryDone" type="Button" parent="Summary/Margin/Content"]
+[node name="Actions" type="HBoxContainer" parent="Summary/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SummaryReplay" type="Button" parent="Summary/Margin/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+text = "Hrať znova"
+
+[node name="SummaryDone" type="Button" parent="Summary/Margin/Content/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 42)
 layout_mode = 2
@@ -179,6 +207,7 @@ text = "Hotovo"
 
 [connection signal="pressed" from="Menu/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Settings/Margin/Content/Done" to="." method="_on_done_pressed"]
-[connection signal="pressed" from="Summary/Margin/Content/SummaryDone" to="." method="_on_summary_done_pressed"]
+[connection signal="pressed" from="Summary/Margin/Content/Actions/SummaryReplay" to="." method="_on_dive_pressed"]
+[connection signal="pressed" from="Summary/Margin/Content/Actions/SummaryDone" to="." method="_on_summary_done_pressed"]
 [connection signal="pressed" from="Menu/DiveButton" to="." method="_on_dive_pressed"]
 [connection signal="toggled" from="Menu/TileBoundaries" to="." method="_on_tile_boundaries_toggled"]

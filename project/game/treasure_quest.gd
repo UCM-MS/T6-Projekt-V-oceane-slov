@@ -10,8 +10,7 @@ enum Stage { FIND_WRECK, FIND_CHEST, DONE }
 
 ## How close the shark must get to start the task.
 const TRIGGER_DISTANCE := 110.0
-## After closing a task the shark must swim this far away before it can start again.
-const REARM_DISTANCE := 240.0
+const MAX_ATTEMPTS := 2
 const REWARD_POINTS := 5
 
 const CHALLENGES := {
@@ -22,7 +21,7 @@ const CHALLENGES := {
 		"needed": 2,
 		"intro": "Na vraku leží rozmočený denník. Doplň písmená a zisti, kde je ukrytá truhla.",
 		"success": "Denník sa dá prečítať! Kapitán v ňom zakreslil, kde ukryl truhlu. Pozri sa na minimapu.",
-		"failure": "Zápisy sa nedajú prečítať. Odplávaj kúsok a skús to znova.",
+		"failure": "Zápisy sa nedajú prečítať. Máš ešte jeden pokus.",
 	},
 	Stage.FIND_CHEST: {
 		"title": "Zámok truhly",
@@ -31,26 +30,28 @@ const CHALLENGES := {
 		"needed": 3,
 		"intro": "Zámok má tri kolieska. Otvorí sa, len keď nastavíš všetky správne.",
 		"success": "Cvak! Truhla sa otvorila. Našiel si perlu a %d bonusových bodov." % REWARD_POINTS,
-		"failure": "Zámok nepovolil. Odplávaj kúsok a skús to znova.",
+		"failure": "Zámok nepovolil. Máš ešte jeden pokus.",
 	},
 }
 
 var stage := Stage.DONE
 var wreck: QuestSite
 var chest: QuestSite
-var armed := true
+var failed_attempts := 0
 
 
-## Returns false when the map has no place for the wreck or the chest.
-func setup(wreck_spot: Dictionary, chest_spot: Dictionary) -> bool:
-	if wreck_spot.is_empty() or chest_spot.is_empty():
-		return false
+func place_sites(wreck_spot: Dictionary, chest_spot: Dictionary) -> void:
+	if wreck != null:
+		remove_child(wreck)
+		wreck.queue_free()
+		remove_child(chest)
+		chest.queue_free()
 	wreck = _spawn(WRECK_SCENE, wreck_spot)
 	chest = _spawn(CHEST_SCENE, chest_spot)
 	chest.hide()
 	stage = Stage.FIND_WRECK
+	failed_attempts = 0
 	_update_highlight()
-	return true
 
 
 func _spawn(scene: PackedScene, spot: Dictionary) -> QuestSite:
@@ -59,10 +60,6 @@ func _spawn(scene: PackedScene, spot: Dictionary) -> QuestSite:
 	add_child(site)
 	site.set_flipped(spot["flip"])
 	return site
-
-
-func is_active() -> bool:
-	return stage != Stage.DONE
 
 
 func current_site() -> QuestSite:
@@ -74,39 +71,30 @@ func current_site() -> QuestSite:
 	return null
 
 
-## Call every frame; true when the shark is close enough to start the current task.
-func should_trigger(shark_position: Vector2) -> bool:
-	var site := current_site()
-	if site == null:
-		return false
-	var distance := shark_position.distance_to(site.interact_point())
-	if not armed:
-		armed = distance > REARM_DISTANCE
-		return false
-	return distance <= TRIGGER_DISTANCE
-
-
-## Starts the current task and returns its settings.
-func begin() -> Dictionary:
-	armed = false
+func current_challenge() -> Dictionary:
 	return CHALLENGES[stage]
 
 
-## Applies the result of the current task and returns the message for the player.
-func finish(passed: bool) -> String:
+func finish(passed: bool) -> Dictionary:
 	var challenge: Dictionary = CHALLENGES[stage]
 	if not passed:
-		return challenge["failure"]
+		failed_attempts += 1
+		if failed_attempts < MAX_ATTEMPTS:
+			return {"message": challenge["failure"], "retry": true}
+		return {
+			"message": "Vrak aj truhla sa presunuli. Na minimape nájdeš nový vrak.",
+			"retry": false,
+			"relocate": true,
+		}
+	failed_attempts = 0
 	if stage == Stage.FIND_WRECK:
 		chest.show()
 		stage = Stage.FIND_CHEST
-		# The chest may lie close to the wreck; let the player leave first.
-		armed = false
 	else:
 		chest.set_open(true)
 		stage = Stage.DONE
 	_update_highlight()
-	return challenge["success"]
+	return {"message": challenge["success"], "retry": false}
 
 
 func objective_text() -> String:

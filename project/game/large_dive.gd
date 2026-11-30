@@ -31,8 +31,8 @@ func _ready() -> void:
 			if not creature.swim_bounds.has_point(creature.position):
 				_place_creature(creature)
 
-	if not quest.setup(map.wreck_spot, map.chest_spot):
-		push_warning("Mapa nemá miesto pre vrak alebo truhlu, výprava sa nespustí.")
+	var spots := map.pick_quest_spots()
+	quest.place_sites(spots["wreck"], spots["chest"])
 	var terrain: Array[Dictionary] = [{"polygon": map.seabed, "cave": false}]
 	for cave in map.caves:
 		terrain.append({"polygon": cave.interior, "cave": true})
@@ -42,12 +42,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var site := quest.current_site()
+	if site != null and not shark.airborne:
+		var point := site.interact_point()
+		var distance := TreasureQuest.TRIGGER_DISTANCE
+		if shark.position.distance_squared_to(point) <= distance * distance and _can_see(point):
+			_start_challenge(quest.current_challenge(), _on_challenge_finished)
+			return
 	super(delta)
-	# A creature may have just opened its question.
-	if not is_physics_processing() or shark.airborne or not quest.is_active():
-		return
-	if quest.should_trigger(shark.position) and _can_see(quest.current_site().interact_point()):
-		_start_challenge(quest.begin(), _on_challenge_finished)
 
 
 func _can_see(point: Vector2) -> bool:
@@ -55,15 +57,19 @@ func _can_see(point: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_ray(sight).is_empty()
 
 
-func _on_challenge_finished(passed: bool) -> String:
+func _on_challenge_finished(passed: bool) -> Dictionary:
 	var opening_chest := quest.stage == TreasureQuest.Stage.FIND_CHEST
-	var message := quest.finish(passed)
+	var result := quest.finish(passed)
+	if result.get("relocate", false):
+		var spots := map.pick_quest_spots(quest.wreck.position, quest.chest.position)
+		quest.place_sites(spots["wreck"], spots["chest"])
 	if passed and opening_chest:
 		bonus_points += TreasureQuest.REWARD_POINTS
 		pearls += 1
-		_update_progress()
+		# Include the final answer in the summary after _show_answer updates the counters.
+		_show_dive_summary.call_deferred(true, feedback.text)
 	_update_objective()
-	return message
+	return result
 
 
 func _update_objective() -> void:

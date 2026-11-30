@@ -16,6 +16,7 @@ const DEEP_TILES: Array[PackedScene] = [
 	preload("res://map_tiles/basin.tscn"),
 	preload("res://map_tiles/ridge.tscn"),
 ]
+## Every transition has a wreck and an open seabed chest spot.
 const TRANSITIONS: Array[PackedScene] = [
 	GENTLE_DESCENT,
 	preload("res://map_tiles/steep_slope.tscn"),
@@ -52,9 +53,7 @@ var show_tile_boundaries := false
 var tile_bounds: Array[Rect2] = []
 ## Every spawn spot of the generated map, per group: {"position": Vector2, "flip": bool}.
 var spawn_points := {SPAWN_WRECK: [], SPAWN_CHEST: [], SPAWN_CHEST_ALT: []}
-## Spots picked for the treasure hunt; empty when the map has no suitable spot.
-var wreck_spot := {}
-var chest_spot := {}
+var quest_random: RandomNumberGenerator
 
 @onready var grid: Node2D = $Grid
 
@@ -113,31 +112,27 @@ func generate(map_seed: int) -> void:
 	seabed.append(world_bounds.end)
 	seabed.append(Vector2(0.0, world_bounds.end.y))
 	DiveGeometry.add_terrain_collision($Terrain, seabed)
-	_choose_quest_spots(random)
+	quest_random = random
 	queue_redraw()
 	grid.queue_redraw()
 
 
-func _choose_quest_spots(random: RandomNumberGenerator) -> void:
-	var wrecks: Array = spawn_points[SPAWN_WRECK]
-	var far_wrecks := wrecks.filter(func(spot: Dictionary) -> bool:
-		return spot["position"].x >= MIN_WRECK_X
+func pick_quest_spots(previous_wreck := Vector2.INF, previous_chest := Vector2.INF) -> Dictionary:
+	var wrecks: Array = spawn_points[SPAWN_WRECK].filter(func(spot: Dictionary) -> bool:
+		return spot["position"] != previous_wreck and spot["position"].x >= MIN_WRECK_X
 	)
-	if not far_wrecks.is_empty():
-		wrecks = far_wrecks
-	if wrecks.is_empty():
-		return
-	wreck_spot = wrecks[random.randi_range(0, wrecks.size() - 1)]
-
-	# Prefer a chest hidden in a cave; fall back to open seabed only when needed.
-	var far_from_wreck := func(spot: Dictionary) -> bool:
-		return absf(spot["position"].x - wreck_spot["position"].x) >= MIN_QUEST_DISTANCE
+	var wreck: Dictionary = wrecks[quest_random.randi_range(0, wrecks.size() - 1)]
 	var all_chests: Array = spawn_points[SPAWN_CHEST] + spawn_points[SPAWN_CHEST_ALT]
-	for candidates: Array in [spawn_points[SPAWN_CHEST].filter(far_from_wreck),
-			all_chests.filter(far_from_wreck), all_chests]:
-		if not candidates.is_empty():
-			chest_spot = candidates[random.randi_range(0, candidates.size() - 1)]
-			return
+	var chests := all_chests.filter(func(spot: Dictionary) -> bool:
+		return spot["position"] != previous_chest
+	)
+	var far_chests := chests.filter(func(spot: Dictionary) -> bool:
+		return absf(spot["position"].x - wreck["position"].x) >= MIN_QUEST_DISTANCE
+	)
+	if not far_chests.is_empty():
+		chests = far_chests
+	var chest: Dictionary = chests[quest_random.randi_range(0, chests.size() - 1)]
+	return {"wreck": wreck, "chest": chest}
 
 
 func _collect_spawn_points(root: Node2D, parent_transform := Transform2D.IDENTITY) -> void:

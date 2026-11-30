@@ -16,3 +16,9 @@ polygon = PackedVector2Array(109, 905, 249, 831, 387, 755, 567, 655, 743, 528, 8
 points = PackedVector2Array(0, 910, 149, 857, 264, 781, 419, 728, 572, 616, 747, 479, 861, 441, 960, 430)
 width = 7.0
 default_color = Color(0.43, 0.55, 0.51, 1)
+
+[node name="WreckSpot" type="Marker2D" parent="." groups=["spawn_wreck"]]
+position = Vector2(90, 878)
+
+[node name="ChestSpot" type="Marker2D" parent="." groups=["spawn_chest_alt"]]
+position = Vector2(900, 436)

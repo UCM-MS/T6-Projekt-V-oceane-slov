@@ -30,7 +30,7 @@ var pearls := 0
 var mistakes: Dictionary[String, Dictionary] = {}
 
 ## A task of several questions (e.g. the captain's log); empty during normal swimming.
-## Keys: title, item, count, needed, intro, answered, correct, used, on_finish, passed.
+## Keys: title, item, count, needed, intro, answered, correct, used, on_finish, result.
 var challenge := {}
 
 @onready var shark = $Shark
@@ -149,14 +149,19 @@ func _pick_question() -> Dictionary:
 	return question
 
 
-## Asks several questions in a row; on_finish(passed: bool) -> String is called
-## after the last one and returns the message shown to the player.
+## Asks several questions in a row; on_finish(passed: bool) returns a message
+## and whether the player can retry the task immediately.
 func _start_challenge(config: Dictionary, on_finish: Callable) -> void:
 	challenge = config.duplicate()
+	challenge["on_finish"] = on_finish
+	_restart_challenge()
+
+
+func _restart_challenge() -> void:
 	challenge["answered"] = 0
 	challenge["correct"] = 0
 	challenge["used"] = []
-	challenge["on_finish"] = on_finish
+	challenge.erase("result")
 	_open_question()
 
 
@@ -170,10 +175,10 @@ func _record_challenge_answer() -> void:
 		continue_button.text = "Ďalej"
 		return
 	var passed: bool = challenge["correct"] >= challenge["needed"]
-	challenge["passed"] = passed
-	var message: String = challenge["on_finish"].call(passed)
-	feedback.text += "\n\n" + message
-	continue_button.text = "Pokračovať v plávaní"
+	var result: Dictionary = challenge["on_finish"].call(passed)
+	challenge["result"] = result
+	feedback.text += "\n\n" + result["message"]
+	continue_button.text = "Skúsiť znova" if result["retry"] else "Pokračovať v plávaní"
 
 
 func _reveal_hint() -> void:
@@ -280,8 +285,11 @@ func _continue_swimming() -> void:
 		return
 
 	if not challenge.is_empty():
-		if not challenge.has("passed"):
+		if not challenge.has("result"):
 			_open_question()
+			return
+		if challenge["result"]["retry"]:
+			_restart_challenge()
 			return
 		challenge = {}
 		quiz.hide()
@@ -314,9 +322,11 @@ func _input(event: InputEvent) -> void:
 			_show_answer(letter)
 
 
-func _return_to_menu() -> void:
+func _show_dive_summary(completed := false, last_answer_feedback := "") -> void:
 	var menu = START_SCENE.instantiate()
 	menu.set_dive_summary(score, question_index, mistakes)
+	if completed:
+		menu.set_expedition_result(pearls, bonus_points, last_answer_feedback)
 	var tree := get_tree()
 	if tree.change_scene_to_node(menu) == OK:
 		tree.paused = false

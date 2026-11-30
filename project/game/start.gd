@@ -6,6 +6,8 @@ const GameSettings = preload("res://game_settings.gd")
 var summary_correct := 0
 var summary_answered := -1
 var summary_mistakes: Dictionary[String, Dictionary] = {}
+var summary_reward := ""
+var summary_feedback := ""
 
 @onready var settings: PanelContainer = $Settings
 @onready var groups: GridContainer = %Groups
@@ -36,11 +38,27 @@ func set_dive_summary(correct: int, answered: int, mistakes: Dictionary[String, 
 	summary_mistakes = mistakes
 
 
+func set_expedition_result(pearls: int, bonus_points: int, last_answer_feedback: String) -> void:
+	summary_reward = "Odmena · Perly %d · Bonusové body +%d" % [pearls, bonus_points]
+	summary_feedback = last_answer_feedback
+
+
 func _show_dive_summary() -> void:
+	var completed := not summary_reward.is_empty()
+	if completed:
+		%SummaryHeading.text = "Výprava splnená"
+		%SummaryReward.text = summary_reward
+		%SummaryReward.show()
+		%SummarySubtitle.show()
+		%SummaryReplay.show()
+		%SummaryDone.text = "Späť do hlavného menu"
+
 	if summary_answered == 0:
 		summary_details.add_text("V tomto ponore si ešte neodpovedal na žiadnu otázku.")
 	else:
 		summary_details.add_text("%d z %d odpovedí správne.\n\n" % [summary_correct, summary_answered])
+		if not summary_feedback.is_empty():
+			summary_details.add_text(summary_feedback + "\n\n")
 		if summary_mistakes.is_empty():
 			summary_details.add_text("Všetky odpovede boli správne.")
 		else:
@@ -49,7 +67,8 @@ func _show_dive_summary() -> void:
 	$Branding.hide()
 	$Menu.hide()
 	$Summary.show()
-	%SummaryDone.grab_focus()
+	var action: Button = %SummaryReplay if completed else %SummaryDone
+	action.grab_focus()
 
 
 func _show_mistake_groups() -> void:

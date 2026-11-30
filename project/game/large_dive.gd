@@ -3,8 +3,13 @@ extends "res://water.gd"
 const DiveGeometry = preload("res://dive_geometry.gd")
 const LargeMap = preload("res://large_map.gd")
 const GameSettings = preload("res://game_settings.gd")
+const TreasureQuest = preload("res://treasure_quest.gd")
+const Minimap = preload("res://minimap.gd")
 
 @onready var map: LargeMap = $World/LargeMap
+@onready var quest: TreasureQuest = $World/TreasureQuest
+@onready var objective: Label = $HUD/Objective
+@onready var minimap: Minimap = $HUD/Minimap/Map
 
 
 func _ready() -> void:
@@ -25,3 +30,47 @@ func _ready() -> void:
 			creature.swim_bounds = map.crab_walk_bounds(creature.swim_bounds)
 			if not creature.swim_bounds.has_point(creature.position):
 				_place_creature(creature)
+
+	var spots := map.pick_quest_spots()
+	quest.place_sites(spots["wreck"], spots["chest"])
+	var terrain: Array[Dictionary] = [{"polygon": map.seabed, "cave": false}]
+	for cave in map.caves:
+		terrain.append({"polygon": cave.interior, "cave": true})
+		terrain.append({"polygon": cave.roof, "cave": false})
+	minimap.setup(map.world_bounds, terrain, shark, quest)
+	_update_objective()
+
+
+func _physics_process(delta: float) -> void:
+	var site := quest.current_site()
+	if site != null and not shark.airborne:
+		var point := site.interact_point()
+		var distance := TreasureQuest.TRIGGER_DISTANCE
+		if shark.position.distance_squared_to(point) <= distance * distance and _can_see(point):
+			_start_challenge(quest.current_challenge(), _on_challenge_finished)
+			return
+	super(delta)
+
+
+func _can_see(point: Vector2) -> bool:
+	var sight := PhysicsRayQueryParameters2D.create(shark.position, point, 1)
+	return get_world_2d().direct_space_state.intersect_ray(sight).is_empty()
+
+
+func _on_challenge_finished(passed: bool) -> Dictionary:
+	var opening_chest := quest.stage == TreasureQuest.Stage.FIND_CHEST
+	var result := quest.finish(passed)
+	if result.get("relocate", false):
+		var spots := map.pick_quest_spots(quest.wreck.position, quest.chest.position)
+		quest.place_sites(spots["wreck"], spots["chest"])
+	if passed and opening_chest:
+		bonus_points += TreasureQuest.REWARD_POINTS
+		pearls += 1
+		result["completed"] = true
+	_update_objective()
+	return result
+
+
+func _update_objective() -> void:
+	objective.visible = quest.wreck != null
+	objective.text = quest.objective_text()

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://dive.tscn" id="1"]
+[ext_resource type="Script" path="res://tutorial_dive.gd" id="2"]
+
+[node name="TutorialDive" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Controls" parent="HUD" index="0"]
+theme_override_colors/font_outline_color = Color(0.035, 0.12, 0.22, 1)
+theme_override_constants/outline_size = 4
+text = "Plávaj klávesmi WASD, šípkami alebo kliknutím do vody."
+
+[node name="Progress" parent="HUD" index="1"]
+visible = false
+
+[node name="Minimap" parent="HUD" index="2"]
+process_mode = 4
+visible = false
+
+[node name="Instruction" type="Label" parent="HUD" index="3"]
+offset_left = 16.0
+offset_top = 30.0
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.035, 0.12, 0.22, 1)
+theme_override_constants/outline_size = 4
+text = "Doplávaj k rybe a doplň písmeno do vety."
+
+[node name="Shark" parent="." index="6"]
+position = Vector2(260, 255)
+
+[node name="Camera2D" parent="Shark" index="2"]
+limit_top = 0
+limit_right = 960
+limit_bottom = 540
+
+[node name="StartDive" type="Button" parent="Navigation" index="1"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -192.0
+offset_top = -52.0
+offset_right = -16.0
+offset_bottom = -12.0
+text = "Vstúpiť do vody"
+
+[connection signal="pressed" from="Navigation/StartDive" to="." method="_on_start_dive_pressed"]

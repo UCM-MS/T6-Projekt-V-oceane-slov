@@ -2,6 +2,8 @@ extends Node2D
 
 const ENCOUNTER_DISTANCE := 68.0
 const WordGroups = preload("res://word_groups.gd")
+const QuizCard = preload("res://quiz_card.gd")
+const START_SCENE := preload("res://start.tscn")
 const Fish = preload("res://quiz_fish.gd")
 const Crab = preload("res://quiz_crab.gd")
 const Jellyfish = preload("res://quiz_jellyfish.gd")
@@ -24,25 +26,33 @@ var current_question: Dictionary = {}
 
 var question_index := 0
 var score := 0
+var bonus_points := 0
+var pearls := 0
+var mistakes: Dictionary[String, Dictionary] = {}
+
+## A task of several questions (e.g. the captain's log); empty during normal swimming.
+## Keys: title, count, needed, intro, opening_question, answered, correct, used, on_finish, result.
+var challenge := {}
 
 @onready var shark = $Shark
-@onready var quiz: CanvasLayer = $Quiz
-@onready var question_label: Label = %Question
+@onready var quiz: QuizCard = $Quiz
+@onready var hud: CanvasLayer = $HUD
 @onready var progress: Label = %Progress
-@onready var answers: HBoxContainer = %Answers
-@onready var hint_button: Button = %HintButton
-@onready var hint_label: Label = %HintLabel
-@onready var feedback: Label = %Feedback
-@onready var continue_button: Button = %Continue
 
 
-func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2Array,
-		swim_floor: PackedVector2Array) -> void:
+func _load_questions() -> bool:
 	question_pool = WordGroups.load_questions()
 	if question_pool.is_empty():
 		push_error("Slovník neobsahuje otázky pre zvolené skupiny.")
 		set_physics_process(false)
 		progress.text = "Otázky sa nepodarilo načítať."
+		return false
+	return true
+
+
+func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2Array,
+		swim_floor: PackedVector2Array) -> void:
+	if not _load_questions():
 		return
 	var section_width := bounds.size.x / section_count
 	for section in range(section_count):
@@ -90,7 +100,9 @@ func _update_progress() -> void:
 	var accuracy := "—"
 	if question_index > 0:
 		accuracy = ("%.1f" % (100.0 * score / question_index)).replace(".", ",") + " %"
-	progress.text = "Zodpovedané: %d   Body: %d   Úspešnosť: %s" % [question_index, score, accuracy]
+	progress.text = "Zodpovedané: %d   Body: %d   Úspešnosť: %s" % [question_index, score + bonus_points, accuracy]
+	if pearls > 0:
+		progress.text += "   Perly: %d" % pearls
 
 
 func _physics_process(delta: float) -> void:
@@ -105,51 +117,97 @@ func _physics_process(delta: float) -> void:
 			break
 
 
-func _open_question() -> void:
+func _prepare_quiz() -> void:
 	set_physics_process(false)
 	shark.pause_swimming()
-	current_question = WordGroups.pick_question(question_pool)
-	question_label.text = "Doplň i, í, y alebo ý.\n" + current_question["sentence"]
-	hint_label.text = current_question["hint"]
-	hint_label.hide()
-	hint_button.show()
-	answers.show()
-	feedback.hide()
-	continue_button.hide()
-	quiz.show()
-	%AnswerI.grab_focus()
+	hud.hide()
 
 
-func _reveal_hint() -> void:
-	hint_button.hide()
-	hint_label.show()
-	%AnswerI.grab_focus()
+func _open_question() -> void:
+	_prepare_quiz()
+	current_question = _pick_question()
+	var title := ""
+	var step := ""
+	var intro := ""
+	if not challenge.is_empty():
+		title = challenge["title"]
+		step = "Otázka %d z %d" % [challenge["answered"] + 1, challenge["count"]]
+		if challenge["answered"] == 0:
+			intro = challenge["intro"]
+	quiz.open_question(current_question, title, step, intro)
+
+
+func _pick_question() -> Dictionary:
+	if challenge.is_empty():
+		return WordGroups.pick_question(question_pool)
+	var question: Dictionary
+	if challenge["answered"] == 0 and challenge.has("opening_question"):
+		question = challenge["opening_question"]
+	else:
+		var unused := question_pool.filter(func(entry: Dictionary) -> bool:
+			return not entry["word"] in challenge["used"]
+		)
+		question = WordGroups.pick_question(unused if not unused.is_empty() else question_pool)
+	challenge["used"].append(question["word"])
+	return question
+
+
+## Asks several questions in a row; on_finish(passed: bool) returns a message
+## and whether the player can retry the task immediately.
+func _start_challenge(config: Dictionary, on_finish: Callable) -> void:
+	challenge = config.duplicate()
+	challenge["on_finish"] = on_finish
+	_restart_challenge()
+
+
+func _restart_challenge() -> void:
+	challenge["answered"] = 0
+	challenge["correct"] = 0
+	challenge["used"] = []
+	challenge.erase("result")
+	_open_question()
+
+
+func _record_challenge_answer() -> void:
+	challenge["answered"] += 1
+	if answer_correct:
+		challenge["correct"] += 1
+	var remaining: int = challenge["count"] - challenge["answered"]
+	var can_still_pass: bool = challenge["correct"] + remaining >= challenge["needed"]
+	if remaining > 0 and can_still_pass:
+		quiz.show_next("Ďalšia otázka")
+		return
+	var passed: bool = challenge["correct"] >= challenge["needed"]
+	var result: Dictionary = challenge["on_finish"].call(passed)
+	challenge["result"] = result
+	var action := "Plávať ďalej"
+	if result.get("completed", false):
+		action = "Zobraziť výsledok"
+	elif result["retry"]:
+		action = "Skúsiť znova"
+	quiz.show_next(action, result["message"])
 
 
 func _show_answer(letter: String) -> void:
-	if resolving_answer or not answers.visible:
+	if resolving_answer or not quiz.visible or not quiz.accepts_answer:
 		return
 
-	answers.hide()
-	hint_button.hide()
-	hint_label.hide()
 	var entry := current_question
 	answer_correct = letter == entry["answer"]
 	var mastered := WordGroups.record_answer(entry["word"], answer_correct)
 	if answer_correct:
 		score += 1
-		feedback.text = "Správne! %s (+1 bod)" % entry["word"]
 	else:
-		feedback.text = "Nesprávne. Správne slovo je %s." % entry["word"]
+		var words: Dictionary = mistakes.get_or_add(entry["consonant"], {})
+		words[entry["word"]] = words.get(entry["word"], 0) + 1
 
-	feedback.text += "\n" + entry["explanation"]
-	if mastered:
-		feedback.text += "\nSlovo zvládnuté!"
+	quiz.reveal_answer(letter, entry["answer"], entry["explanation"], mastered)
+	if challenge.is_empty():
+		quiz.show_next("Plávať ďalej")
+	else:
+		_record_challenge_answer()
 	question_index += 1
 	_update_progress()
-	feedback.show()
-	continue_button.show()
-	continue_button.grab_focus()
 
 
 func _animate_bite(creature: Fish) -> void:
@@ -215,37 +273,56 @@ func _animate_escape(creature: Fish) -> void:
 
 
 func _continue_swimming() -> void:
-	if resolving_answer or not continue_button.is_visible_in_tree():
+	if resolving_answer or not quiz.visible or quiz.accepts_answer:
+		return
+
+	if not challenge.is_empty():
+		if not challenge.has("result"):
+			_open_question()
+			return
+		if challenge["result"]["retry"]:
+			_restart_challenge()
+			return
+		if challenge["result"].get("completed", false):
+			_show_dive_summary()
+			return
+		challenge = {}
+		_close_quiz()
+		set_physics_process(true)
+		shark.set_physics_process(true)
 		return
 
 	resolving_answer = true
-	quiz.hide()
-	continue_button.hide()
+	_close_quiz()
 	if answer_correct:
 		await _animate_bite(active_creature)
 	else:
 		await _animate_escape(active_creature)
 
-	_place_creature(active_creature)
-	active_creature.show()
+	_finish_encounter(active_creature)
 	active_creature = null
 	resolving_answer = false
 	set_physics_process(true)
 	shark.set_physics_process(true)
 
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		_return_to_menu()
-		return
-
-	if quiz.visible and answers.visible and event is InputEventKey and event.pressed and not event.echo:
-		var letter := String.chr(event.unicode).to_lower()
-		if letter in ["i", "í", "y", "ý"]:
-			get_viewport().set_input_as_handled()
-			_show_answer(letter)
+func _finish_encounter(creature: Fish) -> void:
+	_place_creature(creature)
+	creature.show()
 
 
-func _return_to_menu() -> void:
-	get_tree().change_scene_to_file("res://start.tscn")
+func _close_quiz() -> void:
+	quiz.hide()
+	hud.show()
+
+
+func _show_dive_summary() -> void:
+	var menu = START_SCENE.instantiate()
+	menu.set_dive_summary(score, question_index, mistakes)
+	if challenge.get("result", {}).get("completed", false):
+		menu.set_expedition_result(pearls, bonus_points, quiz.answer_feedback)
+	var tree := get_tree()
+	if tree.change_scene_to_node(menu) == OK:
+		tree.paused = false
+	else:
+		menu.free()

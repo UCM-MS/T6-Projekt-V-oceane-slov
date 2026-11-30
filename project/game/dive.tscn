@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" path="res://sprites/WhTipReef_Swim_1.png" id="3"]
 [ext_resource type="Texture2D" path="res://sprites/WhTipReef_Swim_2.png" id="4"]
 [ext_resource type="Texture2D" path="res://sprites/WhTipReef_Swim_3.png" id="5"]
+[ext_resource type="Script" path="res://minimap.gd" id="6"]
+[ext_resource type="Script" path="res://pause_menu.gd" id="7"]
+[ext_resource type="PackedScene" path="res://quiz_card.tscn" id="8"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_shark"]
 radius = 27.0
@@ -83,6 +86,25 @@ offset_top = 6.0
 offset_right = -16.0
 horizontal_alignment = 2
 
+[node name="Minimap" type="Control" parent="HUD"]
+clip_contents = true
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -336.0
+offset_top = -152.0
+offset_right = -16.0
+offset_bottom = -12.0
+mouse_filter = 2
+
+[node name="Map" type="Control" parent="HUD/Minimap"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6")
+
 [node name="Shark" type="CharacterBody2D" parent="."]
 collision_layer = 0
 position = Vector2(480, 130)
@@ -110,103 +132,72 @@ limit_bottom = 1120
 
 [node name="Creatures" type="Node2D" parent="."]
 
-[node name="Quiz" type="CanvasLayer" parent="."]
-layer = 2
-visible = false
-
-[node name="Shade" type="ColorRect" parent="Quiz"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.65)
-
-[node name="Panel" type="PanelContainer" parent="Quiz/Shade"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -270.0
-offset_top = -95.0
-offset_right = 270.0
-offset_bottom = 95.0
-grow_vertical = 2
-
-[node name="Margin" type="MarginContainer" parent="Quiz/Shade/Panel"]
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
-
-[node name="Content" type="VBoxContainer" parent="Quiz/Shade/Panel/Margin"]
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="Question" type="Label" parent="Quiz/Shade/Panel/Margin/Content"]
-autowrap_mode = 3
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="Answers" type="HBoxContainer" parent="Quiz/Shade/Panel/Margin/Content"]
-unique_name_in_owner = true
-alignment = 1
-
-[node name="AnswerI" type="Button" parent="Quiz/Shade/Panel/Margin/Content/Answers"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 40)
-text = "i"
-
-[node name="ILong" type="Button" parent="Quiz/Shade/Panel/Margin/Content/Answers"]
-custom_minimum_size = Vector2(80, 40)
-text = "í"
-
-[node name="AnswerY" type="Button" parent="Quiz/Shade/Panel/Margin/Content/Answers"]
-custom_minimum_size = Vector2(80, 40)
-text = "y"
-
-[node name="YLong" type="Button" parent="Quiz/Shade/Panel/Margin/Content/Answers"]
-custom_minimum_size = Vector2(80, 40)
-text = "ý"
-
-[node name="HintButton" type="Button" parent="Quiz/Shade/Panel/Margin/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 38)
-size_flags_horizontal = 4
-text = "Zobraziť nápovedu"
-
-[node name="HintLabel" type="Label" parent="Quiz/Shade/Panel/Margin/Content"]
-unique_name_in_owner = true
-visible = false
-theme_override_colors/font_color = Color(0.74, 0.9, 0.96, 1)
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Feedback" type="Label" parent="Quiz/Shade/Panel/Margin/Content"]
-autowrap_mode = 3
-unique_name_in_owner = true
-visible = false
-horizontal_alignment = 1
-
-[node name="Continue" type="Button" parent="Quiz/Shade/Panel/Margin/Content"]
-unique_name_in_owner = true
-visible = false
-text = "Pokračovať v plávaní"
+[node name="Quiz" parent="." instance=ExtResource("8")]
 
 [node name="Navigation" type="CanvasLayer" parent="."]
 layer = 3
 
-[node name="MenuButton" type="Button" parent="Navigation"]
+[node name="PauseButton" type="Button" parent="Navigation"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = -52.0
 offset_right = 160.0
 offset_bottom = -12.0
-text = "Späť do menu"
+text = "Pauza"
 
-[connection signal="pressed" from="Navigation/MenuButton" to="." method="_return_to_menu"]
-[connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Answers/AnswerI" to="." method="_show_answer" binds= ["i"]]
-[connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Answers/AnswerY" to="." method="_show_answer" binds= ["y"]]
-[connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Continue" to="." method="_continue_swimming"]
-[connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Answers/ILong" to="." method="_show_answer" binds= ["í"]]
-[connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/Answers/YLong" to="." method="_show_answer" binds= ["ý"]]
-[connection signal="pressed" from="Quiz/Shade/Panel/Margin/Content/HintButton" to="." method="_reveal_hint"]
+[node name="Pause" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 4
+visible = false
+script = ExtResource("7")
+
+[node name="Shade" type="ColorRect" parent="Pause"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="Pause/Shade"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -155.0
+offset_top = -94.0
+offset_right = 155.0
+offset_bottom = 94.0
+
+[node name="Margin" type="MarginContainer" parent="Pause/Shade/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="Pause/Shade/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Pause/Shade/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Pauza"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Pause/Shade/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Pokračovať"
+
+[node name="MenuButton" type="Button" parent="Pause/Shade/Panel/Margin/Content"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Späť do hlavného menu"
+
+[connection signal="pressed" from="Navigation/PauseButton" to="Pause" method="open_pause"]
+[connection signal="pressed" from="Pause/Shade/Panel/Margin/Content/ResumeButton" to="Pause" method="_resume"]
+[connection signal="pressed" from="Pause/Shade/Panel/Margin/Content/MenuButton" to="." method="_show_dive_summary"]
+[connection signal="answer_selected" from="Quiz" to="." method="_show_answer"]
+[connection signal="continued" from="Quiz" to="." method="_continue_swimming"]

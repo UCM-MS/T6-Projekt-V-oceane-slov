@@ -3,8 +3,11 @@ extends RefCounted
 const SETTINGS_PATH := "user://settings.cfg"
 const MAP_SECTION := "map"
 const TILE_BOUNDARIES_KEY := "show_tile_boundaries"
+const DISPLAY_SECTION := "display"
+const FULLSCREEN_KEY := "fullscreen"
 
 static var tile_boundaries_enabled: bool = get_value(MAP_SECTION, TILE_BOUNDARIES_KEY, false) == true
+static var fullscreen_enabled: Variant = get_value(DISPLAY_SECTION, FULLSCREEN_KEY, null)
 
 
 static func show_tile_boundaries() -> bool:
@@ -14,6 +17,11 @@ static func show_tile_boundaries() -> bool:
 static func save_tile_boundaries(enabled: bool) -> Error:
 	tile_boundaries_enabled = enabled
 	return set_value(MAP_SECTION, TILE_BOUNDARIES_KEY, enabled)
+
+
+static func save_fullscreen(enabled: bool) -> Error:
+	fullscreen_enabled = enabled
+	return set_value(DISPLAY_SECTION, FULLSCREEN_KEY, enabled)
 
 
 static func get_value(section: String, key: String, default: Variant) -> Variant:

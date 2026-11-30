@@ -13,9 +13,16 @@ var summary_feedback := ""
 @onready var groups: GridContainer = %Groups
 @onready var done: Button = %Done
 @onready var summary_details: RichTextLabel = %SummaryDetails
+@onready var fullscreen_button: CheckButton = %Fullscreen
 
 
 func _ready() -> void:
+	var fullscreen := get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+	if GameSettings.fullscreen_enabled is bool and GameSettings.fullscreen_enabled != fullscreen:
+		fullscreen = GameSettings.fullscreen_enabled
+		_set_fullscreen(fullscreen)
+	fullscreen_button.set_pressed_no_signal(fullscreen)
+
 	WordGroups.load_selection()
 	var boundaries: CheckButton = $Menu/TileBoundaries
 	boundaries.set_pressed_no_signal(GameSettings.show_tile_boundaries())
@@ -112,7 +119,16 @@ func _on_settings_pressed() -> void:
 	$Branding.hide()
 	$Menu.hide()
 	settings.show()
-	(groups.get_child(0) as CheckBox).grab_focus()
+	fullscreen_button.grab_focus()
+
+
+func _on_fullscreen_toggled(enabled: bool) -> void:
+	_set_fullscreen(enabled)
+	%DisplaySaveHint.visible = GameSettings.save_fullscreen(enabled) != OK
+
+
+func _set_fullscreen(enabled: bool) -> void:
+	get_window().mode = Window.MODE_FULLSCREEN if enabled else Window.MODE_WINDOWED
 
 
 func _on_group_toggled(enabled: bool, consonant: String) -> void:

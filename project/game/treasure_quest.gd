@@ -16,20 +16,26 @@ const REWARD_POINTS := 5
 const CHALLENGES := {
 	Stage.FIND_WRECK: {
 		"title": "Kapitánov denník",
-		"item": "Zápis",
 		"count": 3,
 		"needed": 2,
-		"intro": "Na vraku leží rozmočený denník. Doplň písmená a zisti, kde je ukrytá truhla.",
-		"success": "Denník sa dá prečítať! Kapitán v ňom zakreslil, kde ukryl truhlu. Pozri sa na minimapu.",
+		"intro": "Odpovedz správne aspoň dvakrát a zistíš, kde je truhla.",
+		"success": "Denník je prečítaný. Na minimape nájdi truhlu.",
 		"failure": "Zápisy sa nedajú prečítať. Máš ešte jeden pokus.",
 	},
 	Stage.FIND_CHEST: {
 		"title": "Zámok truhly",
-		"item": "Koliesko",
 		"count": 3,
 		"needed": 3,
-		"intro": "Zámok má tri kolieska. Otvorí sa, len keď nastavíš všetky správne.",
-		"success": "Cvak! Truhla sa otvorila. Našiel si perlu a %d bonusových bodov." % REWARD_POINTS,
+		"intro": "Truhlu otvoríš troma správnymi odpoveďami.",
+		"opening_question": {
+			"word": "biť",
+			"consonant": "b",
+			"sentence": "V rozprávke začal zvon b_ť na poplach.",
+			"answer": "i",
+			"hint": "Zvon vydáva zvuk, keď doň niečo udiera.",
+			"explanation": "Zvon bije na poplach. Biť znamená udierať, preto píšeme i.",
+		},
+		"success": "Truhla je otvorená.",
 		"failure": "Zámok nepovolil. Máš ešte jeden pokus.",
 	},
 }

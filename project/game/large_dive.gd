@@ -66,8 +66,7 @@ func _on_challenge_finished(passed: bool) -> Dictionary:
 	if passed and opening_chest:
 		bonus_points += TreasureQuest.REWARD_POINTS
 		pearls += 1
-		# Include the final answer in the summary after _show_answer updates the counters.
-		_show_dive_summary.call_deferred(true, feedback.text)
+		result["completed"] = true
 	_update_objective()
 	return result
 

@@ -2,6 +2,7 @@ extends Node2D
 
 const ENCOUNTER_DISTANCE := 68.0
 const WordGroups = preload("res://word_groups.gd")
+const QuizCard = preload("res://quiz_card.gd")
 const START_SCENE := preload("res://start.tscn")
 const Fish = preload("res://quiz_fish.gd")
 const Crab = preload("res://quiz_crab.gd")
@@ -30,18 +31,13 @@ var pearls := 0
 var mistakes: Dictionary[String, Dictionary] = {}
 
 ## A task of several questions (e.g. the captain's log); empty during normal swimming.
-## Keys: title, item, count, needed, intro, answered, correct, used, on_finish, result.
+## Keys: title, count, needed, intro, opening_question, answered, correct, used, on_finish, result.
 var challenge := {}
 
 @onready var shark = $Shark
-@onready var quiz: CanvasLayer = $Quiz
-@onready var question_label: Label = %Question
+@onready var quiz: QuizCard = $Quiz
+@onready var hud: CanvasLayer = $HUD
 @onready var progress: Label = %Progress
-@onready var answers: HBoxContainer = %Answers
-@onready var hint_button: Button = %HintButton
-@onready var hint_label: Label = %HintLabel
-@onready var feedback: Label = %Feedback
-@onready var continue_button: Button = %Continue
 
 
 func _load_questions() -> bool:
@@ -121,36 +117,37 @@ func _physics_process(delta: float) -> void:
 			break
 
 
-func _open_question() -> void:
+func _prepare_quiz() -> void:
 	set_physics_process(false)
 	shark.pause_swimming()
+	hud.hide()
+
+
+func _open_question() -> void:
+	_prepare_quiz()
 	current_question = _pick_question()
-	question_label.text = "Doplň i, í, y alebo ý.\n" + current_question["sentence"]
+	var title := ""
+	var step := ""
+	var intro := ""
 	if not challenge.is_empty():
-		var heading := "%s – %s %d/%d" % [challenge["title"], challenge["item"],
-				challenge["answered"] + 1, challenge["count"]]
+		title = challenge["title"]
+		step = "Otázka %d z %d" % [challenge["answered"] + 1, challenge["count"]]
 		if challenge["answered"] == 0:
-			heading += "\n" + challenge["intro"]
-		question_label.text = heading + "\n\n" + question_label.text
-	hint_label.text = current_question["hint"]
-	hint_label.hide()
-	hint_button.show()
-	answers.show()
-	feedback.hide()
-	continue_button.hide()
-	quiz.show()
-	%AnswerI.grab_focus()
+			intro = challenge["intro"]
+	quiz.open_question(current_question, title, step, intro)
 
 
 func _pick_question() -> Dictionary:
 	if challenge.is_empty():
 		return WordGroups.pick_question(question_pool)
-	# Avoid asking the same word twice within one task.
-	var question := WordGroups.pick_question(question_pool)
-	for attempt in range(10):
-		if not question["word"] in challenge["used"]:
-			break
-		question = WordGroups.pick_question(question_pool)
+	var question: Dictionary
+	if challenge["answered"] == 0 and challenge.has("opening_question"):
+		question = challenge["opening_question"]
+	else:
+		var unused := question_pool.filter(func(entry: Dictionary) -> bool:
+			return not entry["word"] in challenge["used"]
+		)
+		question = WordGroups.pick_question(unused if not unused.is_empty() else question_pool)
 	challenge["used"].append(question["word"])
 	return question
 
@@ -178,50 +175,39 @@ func _record_challenge_answer() -> void:
 	var remaining: int = challenge["count"] - challenge["answered"]
 	var can_still_pass: bool = challenge["correct"] + remaining >= challenge["needed"]
 	if remaining > 0 and can_still_pass:
-		continue_button.text = "Ďalej"
+		quiz.show_next("Ďalšia otázka")
 		return
 	var passed: bool = challenge["correct"] >= challenge["needed"]
 	var result: Dictionary = challenge["on_finish"].call(passed)
 	challenge["result"] = result
-	feedback.text += "\n\n" + result["message"]
-	continue_button.text = "Skúsiť znova" if result["retry"] else "Pokračovať v plávaní"
-
-
-func _reveal_hint() -> void:
-	hint_button.hide()
-	hint_label.show()
-	%AnswerI.grab_focus()
+	var action := "Plávať ďalej"
+	if result.get("completed", false):
+		action = "Zobraziť výsledok"
+	elif result["retry"]:
+		action = "Skúsiť znova"
+	quiz.show_next(action, result["message"])
 
 
 func _show_answer(letter: String) -> void:
-	if resolving_answer or not answers.visible:
+	if resolving_answer or not quiz.visible or not quiz.accepts_answer:
 		return
 
-	answers.hide()
-	hint_button.hide()
-	hint_label.hide()
 	var entry := current_question
 	answer_correct = letter == entry["answer"]
 	var mastered := WordGroups.record_answer(entry["word"], answer_correct)
 	if answer_correct:
 		score += 1
-		feedback.text = "Správne! %s (+1 bod)" % entry["word"]
 	else:
 		var words: Dictionary = mistakes.get_or_add(entry["consonant"], {})
 		words[entry["word"]] = words.get(entry["word"], 0) + 1
-		feedback.text = "Nesprávne. Správne slovo je %s." % entry["word"]
 
-	feedback.text += "\n" + entry["explanation"]
-	if mastered:
-		feedback.text += "\nSlovo zvládnuté!"
-	continue_button.text = "Pokračovať v plávaní"
-	if not challenge.is_empty():
+	quiz.reveal_answer(letter, entry["answer"], entry["explanation"], mastered)
+	if challenge.is_empty():
+		quiz.show_next("Plávať ďalej")
+	else:
 		_record_challenge_answer()
 	question_index += 1
 	_update_progress()
-	feedback.show()
-	continue_button.show()
-	continue_button.grab_focus()
 
 
 func _animate_bite(creature: Fish) -> void:
@@ -287,7 +273,7 @@ func _animate_escape(creature: Fish) -> void:
 
 
 func _continue_swimming() -> void:
-	if resolving_answer or not continue_button.is_visible_in_tree():
+	if resolving_answer or not quiz.visible or quiz.accepts_answer:
 		return
 
 	if not challenge.is_empty():
@@ -297,16 +283,17 @@ func _continue_swimming() -> void:
 		if challenge["result"]["retry"]:
 			_restart_challenge()
 			return
+		if challenge["result"].get("completed", false):
+			_show_dive_summary()
+			return
 		challenge = {}
-		quiz.hide()
-		continue_button.hide()
+		_close_quiz()
 		set_physics_process(true)
 		shark.set_physics_process(true)
 		return
 
 	resolving_answer = true
-	quiz.hide()
-	continue_button.hide()
+	_close_quiz()
 	if answer_correct:
 		await _animate_bite(active_creature)
 	else:
@@ -324,19 +311,16 @@ func _finish_encounter(creature: Fish) -> void:
 	creature.show()
 
 
-func _input(event: InputEvent) -> void:
-	if quiz.visible and answers.visible and event is InputEventKey and event.pressed and not event.echo:
-		var letter := String.chr(event.unicode).to_lower()
-		if letter in ["i", "í", "y", "ý"]:
-			get_viewport().set_input_as_handled()
-			_show_answer(letter)
+func _close_quiz() -> void:
+	quiz.hide()
+	hud.show()
 
 
-func _show_dive_summary(completed := false, last_answer_feedback := "") -> void:
+func _show_dive_summary() -> void:
 	var menu = START_SCENE.instantiate()
 	menu.set_dive_summary(score, question_index, mistakes)
-	if completed:
-		menu.set_expedition_result(pearls, bonus_points, last_answer_feedback)
+	if challenge.get("result", {}).get("completed", false):
+		menu.set_expedition_result(pearls, bonus_points, quiz.answer_feedback)
 	var tree := get_tree()
 	if tree.change_scene_to_node(menu) == OK:
 		tree.paused = false

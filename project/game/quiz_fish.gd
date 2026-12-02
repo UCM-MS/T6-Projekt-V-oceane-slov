@@ -18,6 +18,7 @@ var velocity := Vector2(
 var course_phase := randf_range(0.0, TAU)
 
 @onready var sprite: AnimatedSprite2D = $Sprite
+@onready var movement_audio := get_node_or_null("MovementAudio") as AudioStreamPlayer2D
 
 
 func _process(delta: float) -> void:
@@ -26,6 +27,22 @@ func _process(delta: float) -> void:
 
 func play_swim_animation(animation: StringName) -> void:
 	sprite.play(animation)
+
+
+func update_movement_audio(listener_position: Vector2, previous_position: Vector2) -> void:
+	if movement_audio == null:
+		return
+	var in_range := global_position.distance_to(listener_position) < movement_audio.max_distance
+	if position != previous_position and in_range:
+		if not movement_audio.playing:
+			movement_audio.play()
+	else:
+		stop_movement_audio()
+
+
+func stop_movement_audio() -> void:
+	if movement_audio != null and movement_audio.playing:
+		movement_audio.stop()
 
 
 func touches_mouth(mouth_position: Vector2) -> bool:

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://quiz_crab.gd" id="1"]
 [ext_resource type="Texture2D" path="res://sprites/FiddlerCrab_1.png" id="2"]
 [ext_resource type="Texture2D" path="res://sprites/FiddlerCrab_2.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/sfx/Crab-walk.mp3" id="4_walk"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_crab_1"]
 atlas = ExtResource("2")
@@ -38,3 +39,9 @@ scale = Vector2(0.145, 0.145)
 sprite_frames = SubResource("SpriteFrames_crab")
 animation = &"walk"
 autoplay = "walk"
+
+[node name="MovementAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_walk")
+volume_db = -10.0
+max_distance = 280.0
+bus = &"SFX"

@@ -169,6 +169,8 @@ func _on_hint_toggled(enabled: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not accepts_answer or not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if event.unicode == 0:
+		return
 	var letter := String.chr(event.unicode).to_lower()
 	if options.has(letter):
 		get_viewport().set_input_as_handled()

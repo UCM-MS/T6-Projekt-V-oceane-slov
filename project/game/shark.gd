@@ -154,7 +154,7 @@ func _set_swim_target(screen_position: Vector2) -> void:
 func pause_swimming() -> void:
 	cancel_mouse_swim()
 	set_physics_process(false)
-	swim_sprite.stop()
+	swim_sprite.pause()
 
 
 func cancel_mouse_swim() -> void:

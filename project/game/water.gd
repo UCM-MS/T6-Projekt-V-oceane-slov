@@ -1,6 +1,5 @@
 extends Node2D
 
-const ENCOUNTER_DISTANCE := 68.0
 const WordGroups = preload("res://word_groups.gd")
 const QuizCard = preload("res://quiz_card.gd")
 const START_SCENE := preload("res://start.tscn")
@@ -106,21 +105,24 @@ func _update_progress() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var mouth_position: Vector2 = shark.mouth.global_position
 	for creature in creatures:
 		creature.swim(delta, creature.swim_bounds)
-		if not shark.airborne and shark.position.distance_squared_to(creature.position) <= ENCOUNTER_DISTANCE * ENCOUNTER_DISTANCE:
-			var sight := PhysicsRayQueryParameters2D.create(shark.position, creature.position, 1)
-			if not get_world_2d().direct_space_state.intersect_ray(sight).is_empty():
-				continue
-			active_creature = creature
-			_open_question()
-			break
+		if shark.airborne or not creature.touches_mouth(mouth_position):
+			continue
+		var sight := PhysicsRayQueryParameters2D.create(shark.global_position, creature.global_position, 1)
+		if not get_world_2d().direct_space_state.intersect_ray(sight).is_empty():
+			continue
+		active_creature = creature
+		_open_question()
+		break
 
 
 func _prepare_quiz() -> void:
 	set_physics_process(false)
 	shark.pause_swimming()
 	hud.hide()
+	get_tree().paused = true
 
 
 func _open_question() -> void:
@@ -314,6 +316,7 @@ func _finish_encounter(creature: Fish) -> void:
 func _close_quiz() -> void:
 	quiz.hide()
 	hud.show()
+	get_tree().paused = false
 
 
 func _show_dive_summary() -> void:

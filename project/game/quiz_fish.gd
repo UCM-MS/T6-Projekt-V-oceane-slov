@@ -17,12 +17,27 @@ var velocity := Vector2(
 )
 var course_phase := randf_range(0.0, TAU)
 
+@onready var sprite: AnimatedSprite2D = $Sprite
+
+
 func _process(delta: float) -> void:
 	if turns_to_motion:
 		face_direction(facing_direction, delta)
 
 func play_swim_animation(animation: StringName) -> void:
-	$Sprite.play(animation)
+	sprite.play(animation)
+
+
+func touches_mouth(mouth_position: Vector2) -> bool:
+	if is_zero_approx(sprite.global_transform.determinant()):
+		return false
+
+	var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var hitbox := Rect2(sprite.offset, frame.get_size())
+	if sprite.centered:
+		hitbox.position -= hitbox.size * 0.5
+	return hitbox.has_point(sprite.to_local(mouth_position))
+
 
 func swim(delta: float, bounds: Rect2) -> void:
 	course_phase += delta * 0.7

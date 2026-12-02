@@ -13,7 +13,11 @@ script = ExtResource("3")
 
 [node name="Terrain" type="StaticBody2D" parent="World/LargeMap"]
 
+[node name="Ground" type="Node2D" parent="World/LargeMap"]
+
 [node name="Tiles" type="Node2D" parent="World/LargeMap"]
+
+[node name="Outlines" type="Node2D" parent="World/LargeMap"]
 
 [node name="Grid" type="Node2D" parent="World/LargeMap"]
 

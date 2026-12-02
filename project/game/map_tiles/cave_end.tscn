@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch_polygon"]
+
 [node name="CaveEnd" type="Node2D"]
 
 [node name="Entry" type="Marker2D" parent="."]
@@ -13,7 +15,11 @@ visible = false
 points = PackedVector2Array(0, 656, 72, 632, 150, 607, 224, 612, 291, 623, 355, 651)
 
 [node name="StoneLayers" type="Polygon2D" parent="."]
-color = Color(0.29, 0.347, 0.345, 1)
+script = ExtResource("sketch_polygon")
+color = Color(0.88, 0.92, 1, 1)
+fill = 5
+outline = 3
+outline_strength = 0.45
 polygon = PackedVector2Array(0, 534, 97, 526, 181, 497, 261, 516, 335, 509, 404, 478, 369, 508, 322, 538, 264, 543, 184, 523, 103, 550, 0, 559)
 
 [node name="Floor" type="Line2D" parent="."]

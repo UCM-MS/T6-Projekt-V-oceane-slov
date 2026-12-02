@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://minimap.gd" id="6"]
 [ext_resource type="Script" path="res://pause_menu.gd" id="7"]
 [ext_resource type="PackedScene" path="res://quiz_card.tscn" id="8"]
+[ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch_polygon"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_shark"]
 radius = 27.0
@@ -47,7 +48,11 @@ repeat_size = Vector2(960, 0)
 repeat_times = 2
 
 [node name="Silhouette" type="Polygon2D" parent="DistantRidge"]
-color = Color(0.065, 0.23, 0.33, 1)
+script = ExtResource("sketch_polygon")
+color = Color(0.085, 0.27, 0.38, 1)
+fill = 1
+outline = 3
+outline_strength = 0.18
 polygon = PackedVector2Array(0, 443, 115, 399, 250, 438, 380, 341, 470, 367, 630, 437, 782, 378, 960, 443, 960, 1350, 0, 1350)
 
 [node name="MiddleRidge" type="Parallax2D" parent="."]
@@ -56,7 +61,11 @@ repeat_size = Vector2(960, 0)
 repeat_times = 2
 
 [node name="Silhouette" type="Polygon2D" parent="MiddleRidge"]
-color = Color(0.055, 0.18, 0.26, 1)
+script = ExtResource("sketch_polygon")
+color = Color(0.068, 0.2, 0.29, 1)
+fill = 1
+outline = 3
+outline_strength = 0.24
 polygon = PackedVector2Array(0, 532, 150, 509, 223, 453, 300, 495, 411, 523, 583, 469, 680, 509, 782, 495, 960, 532, 960, 1350, 0, 1350)
 
 [node name="NearRidge" type="Parallax2D" parent="."]
@@ -65,7 +74,11 @@ repeat_size = Vector2(960, 0)
 repeat_times = 2
 
 [node name="Silhouette" type="Polygon2D" parent="NearRidge"]
-color = Color(0.035, 0.095, 0.14, 1)
+script = ExtResource("sketch_polygon")
+color = Color(0.042, 0.11, 0.165, 1)
+fill = 1
+outline = 3
+outline_strength = 0.3
 polygon = PackedVector2Array(0, 554, 90, 528, 235, 547, 350, 530, 512, 560, 650, 535, 760, 557, 900, 532, 960, 554, 960, 1350, 0, 1350)
 
 [node name="World" type="Node2D" parent="."]

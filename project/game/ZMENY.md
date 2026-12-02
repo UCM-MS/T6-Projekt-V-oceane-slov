@@ -49,3 +49,26 @@ V Godote 4.7.2 bol overený druhý pokus pri oboch úlohách, presun po dvoch ne
 - Je výprava jedna na mapu, alebo sa má po otvorení truhly spustiť ďalšia?
 - Akú odmenu chceme (perla a body sú zatiaľ provizórne)?
 - Obťažnosť úloh: počet viet a koľko musí byť správne je v `treasure_quest.gd` v `CHALLENGES`.
+
+---
+
+# Zmeny: kreslená grafika dna
+
+Dno, skaly, jaskyne a rastliny vo Veľkej mape sú teraz kreslené farbičkami na papieri, v rovnakom štýle ako zvieratká, len farebne. Čiary sú zámerne trochu roztrasené a farba nesedí presne v obrysoch.
+
+## Ako to funguje
+- **Textúry** v `sprites/terrain/`: piesok, zem, hlboká zem, skala, jaskyňa, neutrálna farbička (dá sa zafarbiť farbou uzla) a dve textúry ťahu (ceruzka a farbička). Sú bezšvové a nakreslené v dvojnásobnom rozlíšení.
+- **`sketch_style.gd`**: spoločné nastavenia a pomocné funkcie (roztrasený obrys v dvoch ťahoch, vrstvy zeme pod pieskom).
+- **`sketch_polygon.gd`** (na `Polygon2D`): výplň farbičkou + ceruzkový obrys. V inšpektore sa nastavuje `fill` (druh výplne), `outline` (celý obrys / bez obrysu / len povrch), `outline_strength` a `strata` (vrstvy zeme pre hlavné dno). Farba uzla výplň tónuje (biela = pôvodné farby textúry).
+- **`sketch_line.gd`** (na `Line2D`): stonky a riasy ťahom farbičky s tenkým ceruzkovým okrajom.
+- **`sketch_outline.gd`**: obrys iného polygónu nakreslený na inom mieste v strome (keď obrys prekrývajú iné kresby). Zatiaľ ho žiadna scéna nepoužíva.
+- Všetky tri skripty sú `@tool`, takže kreslený vzhľad je vidieť aj v editore. Pomocné čiary sa do scény neukladajú.
+
+## Upravené
+- `large_map.gd`, `large_dive.tscn`: dno a jaskyne sa kreslia uzlami `Ground` (výplne) a `Outlines` (obrysy nad dlaždicami). Hladina ostala v `_draw()`. Kresba má vlastný generátor náhody zo seedu mapy, takže neovplyvňuje výber miest pre výpravu.
+- `map_tiles/*.tscn`: dekorácie majú nové skripty a farebnejšie farby; dátové čiary `Floor`, `Ceiling`, `Crown`, `BranchFloor` sú skryté (obrys dna kreslí mapa). Kolízie a body spawnu sú bez zmeny.
+- `dive.tscn`: hrebene v pozadí majú jemnú textúru farbičky (prejaví sa aj v tutoriáli).
+
+## Poznámky
+- Textúry sa dajú pregenerovať skriptom `tools/make_textures.py` (Python, mimo hry; priečinok má `.gdignore`).
+- Vrak a truhla zatiaľ ostali v pôvodnom plochom štýle.

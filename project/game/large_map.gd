@@ -1,6 +1,8 @@
 extends Node2D
 
 const DiveGeometry = preload("res://dive_geometry.gd")
+const SketchStyle = preload("res://sketch_style.gd")
+const SketchPolygon = preload("res://sketch_polygon.gd")
 const CELL_SIZE := 480
 const GRID_ROWS := 4
 const PLATEAU_COLUMNS := 4
@@ -112,6 +114,10 @@ func generate(map_seed: int) -> void:
 	seabed.append(Vector2(0.0, world_bounds.end.y))
 	DiveGeometry.add_terrain_collision($Terrain, seabed)
 	quest_random = random
+	# Its own random numbers, so the drawing never changes where quests appear.
+	var sketch_random := RandomNumberGenerator.new()
+	sketch_random.seed = map_seed
+	_build_ground(sketch_random)
 	queue_redraw()
 	grid.queue_redraw()
 
@@ -334,11 +340,29 @@ func _draw() -> void:
 	if seabed.is_empty():
 		return
 	DiveGeometry.draw_water_surface(self, world_bounds.size.x)
-	draw_colored_polygon(seabed, Color(0.18, 0.23, 0.25))
+
+
+## The seabed and caves in colored pencil. The tiles draw their own details on top,
+## and the pencil outlines go over everything.
+func _build_ground(random: RandomNumberGenerator) -> void:
+	var ground := _sketch_polygon(seabed, SketchStyle.Fill.SAND, random)
+	ground.strata = true
+	$Ground.add_child(ground)
 	for cave in caves:
-		draw_colored_polygon(cave.interior, Color(0.071, 0.105, 0.123))
-		draw_colored_polygon(cave.roof, Color(0.225, 0.28, 0.291))
-		draw_polyline(cave.ceiling, Color(0.37, 0.46, 0.46), 7.0, true)
+		$Ground.add_child(_sketch_polygon(cave.interior, SketchStyle.Fill.CAVE, random))
+		$Ground.add_child(_sketch_polygon(cave.roof, SketchStyle.Fill.ROCK, random))
+		SketchStyle.add_outline($Outlines, cave.roof, SketchStyle.Outline.CLOSED, random.randi())
+	SketchStyle.add_outline($Outlines, floor_profile, SketchStyle.Outline.OPEN, random.randi())
+
+
+func _sketch_polygon(points: PackedVector2Array, fill: SketchStyle.Fill,
+		random: RandomNumberGenerator) -> SketchPolygon:
+	var polygon := SketchPolygon.new()
+	polygon.polygon = points
+	polygon.fill = fill
+	polygon.outline = SketchStyle.Outline.NONE
+	polygon.sketch_seed = random.randi_range(1, 100000)
+	return polygon
 
 
 func _draw_grid() -> void:

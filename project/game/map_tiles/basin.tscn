@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch_polygon"]
+
 [node name="Basin" type="Node2D"]
 
 [node name="Entry" type="Marker2D" parent="."]
@@ -9,14 +11,21 @@ position = Vector2(0, 430)
 position = Vector2(480, 430)
 
 [node name="Sand" type="Polygon2D" parent="."]
-color = Color(0.36, 0.35, 0.31, 1)
+script = ExtResource("sketch_polygon")
+color = Color(1, 1, 1, 1)
+fill = 2
+outline = 0
 polygon = PackedVector2Array(63, 441, 143, 456, 205, 464, 310, 462, 411, 446, 411, 454, 313, 474, 196, 474, 106, 461)
 
 [node name="LowCoral" type="Polygon2D" parent="."]
-color = Color(0.42, 0.39, 0.57, 1)
+script = ExtResource("sketch_polygon")
+color = Color(0.78, 0.6, 1, 1)
+fill = 1
+outline = 1
 polygon = PackedVector2Array(230, 463, 220, 453, 231, 453, 236, 458, 243, 448, 251, 450, 248, 458, 260, 456, 269, 460, 255, 463)
 
 [node name="Floor" type="Line2D" parent="."]
+visible = false
 points = PackedVector2Array(0, 430, 63, 441, 143, 456, 205, 464, 310, 462, 411, 446, 480, 430)
 width = 7.0
 default_color = Color(0.46, 0.5, 0.47, 1)

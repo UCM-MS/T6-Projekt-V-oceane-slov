@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch_polygon"]
+
 [node name="Descent" type="Node2D"]
 
 [node name="Entry" type="Marker2D" parent="."]
@@ -9,10 +11,15 @@ position = Vector2(0, 430)
 position = Vector2(960, 910)
 
 [node name="RockLayers" type="Polygon2D" parent="."]
-color = Color(0.27, 0.37, 0.39, 1)
+script = ExtResource("sketch_polygon")
+color = Color(0.86, 0.8, 0.92, 1)
+fill = 5
+outline = 3
+outline_strength = 0.45
 polygon = PackedVector2Array(104, 522, 245, 640, 413, 684, 512, 824, 686, 900, 878, 958, 706, 958, 471, 887, 389, 749, 226, 713)
 
 [node name="Floor" type="Line2D" parent="."]
+visible = false
 points = PackedVector2Array(0, 430, 145, 453, 249, 591, 412, 633, 514, 778, 671, 820, 822, 889, 960, 910)
 width = 7.0
 default_color = Color(0.42, 0.55, 0.51, 1)

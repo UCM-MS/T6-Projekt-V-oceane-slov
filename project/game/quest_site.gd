@@ -5,6 +5,8 @@ const PULSE_RADIUS := 34.0
 const PULSE_SPEED := 2.4
 
 @export var pulse_scale := 1.0
+## When opened, the art is picked up (rises and fades away) instead of switching to an open look.
+@export var collect_on_open := false
 
 ## The current goal of the hunt pulses so the player can spot it.
 var highlighted := false:
@@ -31,12 +33,28 @@ func set_flipped(flipped: bool) -> void:
 
 
 func set_open(open: bool) -> void:
+	if collect_on_open:
+		_collect(open)
+		return
 	for node_name in ["Lid", "Lock"]:
 		if has_node("Art/" + node_name):
 			get_node("Art/" + node_name).visible = not open
 	for node_name in ["LidOpen", "Coins"]:
 		if has_node("Art/" + node_name):
 			get_node("Art/" + node_name).visible = open
+
+
+func _collect(collected: bool) -> void:
+	var art: Node2D = $Art
+	if not collected:
+		art.show()
+		art.modulate.a = 1.0
+		return
+	var start_y := art.position.y
+	var pickup := create_tween().set_parallel()
+	pickup.tween_property(art, "position:y", start_y - 30.0, 0.6)
+	pickup.tween_property(art, "modulate:a", 0.0, 0.6)
+	pickup.chain().tween_callback(art.hide)
 
 
 func _process(delta: float) -> void:

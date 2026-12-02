@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://sprites/vos_logo.png" id="2"]
 [ext_resource type="Texture2D" path="res://sprites/port6_logo.png" id="3"]
 [ext_resource type="PackedScene" path="res://audio/audio_settings.tscn" id="4_audio_settings"]
+[ext_resource type="AudioStream" path="res://audio/WaterLoop.mp3" id="5_ambient"]
 
 [node name="Start" type="Control"]
 layout_mode = 3
@@ -225,6 +226,12 @@ custom_minimum_size = Vector2(160, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Hotovo"
+
+[node name="Ambient" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_ambient")
+volume_db = 0.0
+autoplay = true
+bus = &"Ambient"
 
 [connection signal="pressed" from="Menu/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="toggled" from="Settings/Margin/Content/Fullscreen" to="." method="_on_fullscreen_toggled"]

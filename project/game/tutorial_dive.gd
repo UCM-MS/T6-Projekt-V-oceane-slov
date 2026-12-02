@@ -2,6 +2,7 @@ extends "res://water.gd"
 
 const DiveGeometry = preload("res://dive_geometry.gd")
 const LEVEL_SIZE := Vector2(960.0, 540.0)
+const WATER_SURFACE_Y := 88.0
 const FISH_BOUNDS := Rect2(580.0, 185.0, 210.0, 140.0)
 const WORKED_EXAMPLE := "Chcem [b]byť[/b] kapitánom.\n[font_size=21]Byť s y použijeme, keď hovoríme, kým niekto je.[/font_size]\n\nBudeme [b]biť[/b] do bubna.\n[font_size=21]Biť s i znamená udierať.[/font_size]"
 const PRACTICE_QUESTION := {
@@ -15,13 +16,13 @@ const PRACTICE_QUESTION := {
 
 var example_seen := false
 
-@onready var instruction: Label = $HUD/Instruction
+@onready var instruction: Label = $HUD/TopPanel/Margin/Row/Guidance/Instruction
 @onready var start_dive: Button = $Navigation/StartDive
 
 
 func _ready() -> void:
-	shark.swim_bounds = Rect2(Vector2(28.0, DiveGeometry.SURFACE_Y),
-			Vector2(LEVEL_SIZE.x - 56.0, LEVEL_SIZE.y - DiveGeometry.SURFACE_Y - 28.0))
+	shark.swim_bounds = Rect2(Vector2(28.0, WATER_SURFACE_Y),
+			Vector2(LEVEL_SIZE.x - 56.0, LEVEL_SIZE.y - WATER_SURFACE_Y - 28.0))
 	question_pool = [PRACTICE_QUESTION]
 
 	var fish := FISH_SCENE.instantiate() as Fish
@@ -33,7 +34,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	DiveGeometry.draw_water_surface(self, LEVEL_SIZE.x)
+	DiveGeometry.draw_water_surface(self, LEVEL_SIZE.x, WATER_SURFACE_Y)
 
 
 func _open_question() -> void:

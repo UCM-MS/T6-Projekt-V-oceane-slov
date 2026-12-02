@@ -85,19 +85,42 @@ polygon = PackedVector2Array(0, 554, 90, 528, 235, 547, 350, 530, 512, 560, 650,
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="Controls" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 6.0
-text = "Plávanie: WASD, šípky alebo myš"
-
-[node name="Progress" type="Label" parent="HUD"]
-unique_name_in_owner = true
-anchor_left = 1.0
+[node name="TopPanel" type="PanelContainer" parent="HUD"]
 anchor_right = 1.0
-offset_left = -480.0
-offset_top = 6.0
+offset_left = 16.0
+offset_top = 12.0
 offset_right = -16.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="HUD/TopPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="HUD/TopPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Guidance" type="VBoxContainer" parent="HUD/TopPanel/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Message" type="Label" parent="HUD/TopPanel/Margin/Row/Guidance"]
+layout_mode = 2
+text = "Plávanie: WASD, šípky alebo myš"
+autowrap_mode = 3
+
+[node name="Progress" type="Label" parent="HUD/TopPanel/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Minimap" type="Control" parent="HUD"]
 clip_contents = true

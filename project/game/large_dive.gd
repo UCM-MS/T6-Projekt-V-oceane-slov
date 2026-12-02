@@ -8,7 +8,7 @@ const Minimap = preload("res://minimap.gd")
 
 @onready var map: LargeMap = $World/LargeMap
 @onready var quest: TreasureQuest = $World/TreasureQuest
-@onready var objective: Label = $HUD/Objective
+@onready var objective: Label = $HUD/TopPanel/Margin/Row/Guidance/Message
 @onready var minimap: Minimap = $HUD/Minimap/Map
 
 

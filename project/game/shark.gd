@@ -3,7 +3,6 @@ extends CharacterBody2D
 const SWIM_SPEED := 240.0
 const SWIM_ACCELERATION := 800.0
 const DiveGeometry = preload("res://dive_geometry.gd")
-const SURFACE_Y := DiveGeometry.SURFACE_Y
 const JUMP_MIN_SPEED := 140.0
 const AIR_GRAVITY := 700.0
 const WaterSplash = preload("res://water_splash.gd")
@@ -70,10 +69,11 @@ func _move_in_water(delta: float) -> void:
 	if has_swim_target and not recovering and position.distance_to(swim_target) <= velocity.length() * delta:
 		next_position = swim_target
 
-	if next_position.y <= SURFACE_Y and velocity.y <= -JUMP_MIN_SPEED:
+	var surface_y := swim_bounds.position.y
+	if next_position.y <= surface_y and velocity.y <= -JUMP_MIN_SPEED:
 		airborne = true
 		has_swim_target = false
-		next_position.y = SURFACE_Y
+		next_position.y = surface_y
 		_spawn_splash(next_position.x, 1.0)
 	elif has_swim_target and next_position == swim_target and not following_cursor:
 		cancel_mouse_swim()
@@ -94,8 +94,9 @@ func _move_in_air(delta: float) -> void:
 	position += velocity * delta
 	position.x = clampf(position.x, swim_bounds.position.x, swim_bounds.end.x)
 	last_direction = velocity
-	if position.y >= SURFACE_Y:
-		position.y = SURFACE_Y
+	var surface_y := swim_bounds.position.y
+	if position.y >= surface_y:
+		position.y = surface_y
 		airborne = false
 		entry_time = 0.0
 		entry_duration = clampf(velocity.y / 1000.0, 0.18, 0.38)
@@ -104,7 +105,7 @@ func _move_in_air(delta: float) -> void:
 
 func _spawn_splash(x: float, intensity: float) -> void:
 	var splash := WaterSplash.new()
-	splash.position = Vector2(x, SURFACE_Y)
+	splash.position = Vector2(x, swim_bounds.position.y)
 	splash.strength = clampf(absf(velocity.y) / SWIM_SPEED, 0.6, 1.3) * intensity
 	add_sibling(splash)
 

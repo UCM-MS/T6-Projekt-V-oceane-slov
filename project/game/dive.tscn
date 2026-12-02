@@ -243,7 +243,7 @@ text = "Späť do hlavného menu"
 [node name="Ambient" type="AudioStreamPlayer" parent="."]
 process_mode = 3
 stream = ExtResource("ambient")
-volume_db = -14.0
+volume_db = 0.0
 autoplay = true
 bus = &"Ambient"
 

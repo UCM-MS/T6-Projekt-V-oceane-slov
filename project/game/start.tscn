@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://start.gd" id="1"]
 [ext_resource type="Texture2D" path="res://sprites/vos_logo.png" id="2"]
 [ext_resource type="Texture2D" path="res://sprites/port6_logo.png" id="3"]
+[ext_resource type="PackedScene" path="res://audio/audio_settings.tscn" id="4_audio_settings"]
 
 [node name="Start" type="Control"]
 layout_mode = 3
@@ -100,9 +101,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -165.0
+offset_top = -202.0
 offset_right = 200.0
-offset_bottom = 165.0
+offset_bottom = 202.0
 
 [node name="Margin" type="MarginContainer" parent="Settings"]
 theme_override_constants/margin_left = 24
@@ -146,6 +147,9 @@ unique_name_in_owner = true
 visible = false
 text = "Vyber aspoň jednu spoluhlásku."
 horizontal_alignment = 1
+
+[node name="AudioSettings" parent="Settings/Margin/Content" instance=ExtResource("4_audio_settings")]
+layout_mode = 2
 
 [node name="Done" type="Button" parent="Settings/Margin/Content"]
 unique_name_in_owner = true

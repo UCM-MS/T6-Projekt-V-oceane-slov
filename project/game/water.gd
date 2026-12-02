@@ -8,6 +8,13 @@ const Crab = preload("res://quiz_crab.gd")
 const Jellyfish = preload("res://quiz_jellyfish.gd")
 const FISH_SCENE := preload("res://quiz_fish.tscn")
 const FISH_SWIM_ANIMATIONS := [&"angelfish", &"butterflyfish", &"herring"]
+const CHOMP_SOUNDS: Array[AudioStream] = [
+	preload("res://audio/sfx/Chomp001.mp3"),
+	preload("res://audio/sfx/Chomp002.mp3"),
+	preload("res://audio/sfx/Chomp003.mp3"),
+	preload("res://audio/sfx/Chomp004.mp3"),
+	preload("res://audio/sfx/Chomp005.mp3"),
+]
 const CREATURES_PER_SECTION := {
 	FISH_SCENE: 2,
 	preload("res://quiz_crab.tscn"): 1,
@@ -37,6 +44,7 @@ var challenge := {}
 @onready var quiz: QuizCard = $Quiz
 @onready var hud: CanvasLayer = $HUD
 @onready var progress: Label = %Progress
+@onready var chomp: AudioStreamPlayer = $Chomp
 
 
 func _load_questions() -> bool:
@@ -106,11 +114,14 @@ func _update_progress() -> void:
 
 func _physics_process(delta: float) -> void:
 	var mouth_position: Vector2 = shark.mouth.global_position
+	var shark_position: Vector2 = shark.global_position
 	for creature in creatures:
+		var previous_position := creature.position
 		creature.swim(delta, creature.swim_bounds)
+		creature.update_movement_audio(shark_position, previous_position)
 		if shark.airborne or not creature.touches_mouth(mouth_position):
 			continue
-		var sight := PhysicsRayQueryParameters2D.create(shark.global_position, creature.global_position, 1)
+		var sight := PhysicsRayQueryParameters2D.create(shark_position, creature.global_position, 1)
 		if not get_world_2d().direct_space_state.intersect_ray(sight).is_empty():
 			continue
 		active_creature = creature
@@ -121,6 +132,8 @@ func _physics_process(delta: float) -> void:
 func _prepare_quiz() -> void:
 	set_physics_process(false)
 	shark.pause_swimming()
+	for creature in creatures:
+		creature.stop_movement_audio()
 	hud.hide()
 	get_tree().paused = true
 
@@ -237,7 +250,12 @@ func _animate_bite(creature: Fish) -> void:
 	bite.tween_property(art, "position", lunge, 0.2)
 	bite.tween_property(creature, "position", mouth, 0.2)
 	bite.tween_property(creature, "scale", creature.scale * 0.12, 0.2)
-	bite.chain().tween_callback(creature.hide)
+	bite.chain().tween_callback(func() -> void:
+		creature.hide()
+		if creature.get_script() == Fish:
+			chomp.stream = CHOMP_SOUNDS.pick_random()
+			chomp.play()
+	)
 	bite.chain().tween_property(art, "position", Vector2.ZERO, 0.18)
 	await bite.finished
 	creature.transform = original_transform
@@ -262,14 +280,17 @@ func _animate_escape(creature: Fish) -> void:
 
 	creature.facing_direction = destination - creature.position
 	var escape := create_tween().set_parallel()
-	if creature is Crab:
-		escape.tween_method(creature.place_on_floor, creature.position.x, destination.x, 0.4)
-	else:
-		escape.tween_method(func(point: Vector2) -> void:
+	escape.tween_method(func(point: Vector2) -> void:
+		var previous_position := creature.position
+		if creature is Crab:
+			creature.place_on_floor(point.x)
+		else:
 			creature.position = _keep_above_floor(creature, point)
-		, creature.position, destination, 0.4)
+		creature.update_movement_audio(shark.global_position, previous_position)
+	, creature.position, destination, 0.4)
 	escape.tween_property(creature, "modulate:a", 0.0, 0.4)
 	await escape.finished
+	creature.stop_movement_audio()
 	creature.hide()
 	creature.modulate.a = 1.0
 

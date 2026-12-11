@@ -98,13 +98,12 @@ horizontal_alignment = 1
 [node name="Settings" type="PanelContainer" parent="."]
 visible = false
 anchor_left = 0.5
-anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -202.0
-offset_right = 200.0
-offset_bottom = 202.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = 16.0
+offset_right = 220.0
+offset_bottom = -16.0
 
 [node name="Margin" type="MarginContainer" parent="Settings"]
 theme_override_constants/margin_left = 24
@@ -112,47 +111,67 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="Content" type="VBoxContainer" parent="Settings/Margin"]
-theme_override_constants/separation = 12
+[node name="Scroll" type="ScrollContainer" parent="Settings/Margin"]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Settings/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Heading" type="Label" parent="Settings/Margin/Content"]
+[node name="Heading" type="Label" parent="Settings/Margin/Scroll/Content"]
 theme_override_font_sizes/font_size = 26
 text = "Nastavenia"
 horizontal_alignment = 1
 
-[node name="Fullscreen" type="CheckButton" parent="Settings/Margin/Content"]
+[node name="Fullscreen" type="CheckButton" parent="Settings/Margin/Scroll/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Celá obrazovka"
 
-[node name="DisplaySaveHint" type="Label" parent="Settings/Margin/Content"]
+[node name="DisplaySaveHint" type="Label" parent="Settings/Margin/Scroll/Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Režim zobrazenia sa nepodarilo uložiť."
+autowrap_mode = 2
 
-[node name="Description" type="Label" parent="Settings/Margin/Content"]
+[node name="Description" type="Label" parent="Settings/Margin/Scroll/Content"]
 text = "Vybrané slová po spoluhláskach"
 horizontal_alignment = 1
 
-[node name="Groups" type="GridContainer" parent="Settings/Margin/Content"]
+[node name="Groups" type="GridContainer" parent="Settings/Margin/Scroll/Content"]
 unique_name_in_owner = true
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 20
 columns = 4
 
-[node name="SelectionHint" type="Label" parent="Settings/Margin/Content"]
+[node name="DifficultyDescription" type="Label" parent="Settings/Margin/Scroll/Content"]
+layout_mode = 2
+text = "Obtiažnosť slov"
+horizontal_alignment = 1
+
+[node name="Difficulties" type="HBoxContainer" parent="Settings/Margin/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="SelectionHint" type="Label" parent="Settings/Margin/Scroll/Content"]
 unique_name_in_owner = true
 visible = false
 text = "Vyber aspoň jednu spoluhlásku."
 horizontal_alignment = 1
+autowrap_mode = 2
 
-[node name="AudioSettings" parent="Settings/Margin/Content" instance=ExtResource("4_audio_settings")]
+[node name="AudioSettings" parent="Settings/Margin/Scroll/Content" instance=ExtResource("4_audio_settings")]
 layout_mode = 2
 
-[node name="Done" type="Button" parent="Settings/Margin/Content"]
+[node name="Done" type="Button" parent="Settings/Margin/Scroll/Content"]
 unique_name_in_owner = true
 text = "Hotovo"
 
@@ -234,8 +253,8 @@ autoplay = true
 bus = &"Ambient"
 
 [connection signal="pressed" from="Menu/SettingsButton" to="." method="_on_settings_pressed"]
-[connection signal="toggled" from="Settings/Margin/Content/Fullscreen" to="." method="_on_fullscreen_toggled"]
-[connection signal="pressed" from="Settings/Margin/Content/Done" to="." method="_on_done_pressed"]
+[connection signal="toggled" from="Settings/Margin/Scroll/Content/Fullscreen" to="." method="_on_fullscreen_toggled"]
+[connection signal="pressed" from="Settings/Margin/Scroll/Content/Done" to="." method="_on_done_pressed"]
 [connection signal="pressed" from="Summary/Margin/Content/Actions/SummaryReplay" to="." method="_on_dive_pressed"]
 [connection signal="pressed" from="Summary/Margin/Content/Actions/SummaryDone" to="." method="_on_summary_done_pressed"]
 [connection signal="pressed" from="Menu/DiveButton" to="." method="_on_dive_pressed"]

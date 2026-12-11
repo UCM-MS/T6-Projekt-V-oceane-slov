@@ -11,6 +11,7 @@ var summary_feedback := ""
 
 @onready var settings: PanelContainer = $Settings
 @onready var groups: GridContainer = %Groups
+@onready var difficulties: HBoxContainer = %Difficulties
 @onready var done: Button = %Done
 @onready var summary_details: RichTextLabel = %SummaryDetails
 @onready var fullscreen_button: CheckButton = %Fullscreen
@@ -32,6 +33,14 @@ func _ready() -> void:
 		checkbox.button_pressed = consonant in WordGroups.selected
 		checkbox.toggled.connect(_on_group_toggled.bind(consonant))
 		groups.add_child(checkbox)
+
+	for difficulty in WordGroups.DIFFICULTIES:
+		var checkbox := CheckBox.new()
+		checkbox.text = difficulty.capitalize()
+		checkbox.button_pressed = difficulty in WordGroups.selected_difficulties
+		checkbox.toggled.connect(_on_difficulty_toggled.bind(difficulty))
+		difficulties.add_child(checkbox)
+	_update_selection_hint()
 
 	if summary_answered >= 0:
 		_show_dive_summary()
@@ -136,12 +145,34 @@ func _on_group_toggled(enabled: bool, consonant: String) -> void:
 		WordGroups.selected.append(consonant)
 	else:
 		WordGroups.selected.erase(consonant)
-	done.disabled = WordGroups.selected.is_empty()
-	%SelectionHint.text = "Vyber aspoň jednu spoluhlásku."
-	%SelectionHint.visible = done.disabled
+	_update_selection_hint()
+
+
+func _on_difficulty_toggled(enabled: bool, difficulty: String) -> void:
+	if enabled:
+		WordGroups.selected_difficulties.append(difficulty)
+	else:
+		WordGroups.selected_difficulties.erase(difficulty)
+	_update_selection_hint()
+
+
+func _update_selection_hint() -> void:
+	var message := ""
+	if WordGroups.selected.is_empty():
+		message = "Vyber aspoň jednu spoluhlásku."
+	elif WordGroups.selected_difficulties.is_empty():
+		message = "Vyber aspoň jednu obtiažnosť."
+	elif WordGroups.load_questions().is_empty():
+		message = "Pre tento výber nie sú dostupné slová. Zmeň výber."
+	%SelectionHint.text = message
+	%SelectionHint.visible = not message.is_empty()
+	done.disabled = not message.is_empty()
 
 
 func _on_done_pressed() -> void:
+	_update_selection_hint()
+	if done.disabled:
+		return
 	if WordGroups.save_selection() != OK:
 		%SelectionHint.text = "Výber sa nepodarilo uložiť. Skús to znova."
 		%SelectionHint.show()

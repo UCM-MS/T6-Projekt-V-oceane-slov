@@ -3,29 +3,38 @@ extends RefCounted
 const GameSettings = preload("res://game_settings.gd")
 
 const GROUPS: Array[String] = ["b", "m", "p", "r", "s", "v", "z"]
+const DIFFICULTIES: Array[String] = ["easy", "medium", "hard"]
 const WORDS_PATH := "res://selected_words.json"
 const PRACTICE_CHANCE := 0.35
 const REQUIRED_CORRECT := 2
 
 static var selected: Array[String] = GROUPS.duplicate()
+static var selected_difficulties: Array[String] = DIFFICULTIES.duplicate()
 static var correct_needed: Dictionary[String, int] = {}
 
 
 static func load_selection() -> void:
-	var saved: Variant = GameSettings.get_value("quiz", "consonants", [])
+	selected = _load_valid_selection("consonants", GROUPS)
+	selected_difficulties = _load_valid_selection("difficulties", DIFFICULTIES)
+
+
+static func _load_valid_selection(key: String, allowed: Array[String]) -> Array[String]:
+	var saved: Variant = GameSettings.get_value("quiz", key, [])
 	if not saved is Array:
-		return
+		return allowed.duplicate()
 
 	var valid: Array[String] = []
-	for consonant in GROUPS:
-		if consonant in saved:
-			valid.append(consonant)
-	if not valid.is_empty():
-		selected = valid
+	for value in allowed:
+		if value in saved:
+			valid.append(value)
+	return allowed.duplicate() if valid.is_empty() else valid
 
 
 static func save_selection() -> Error:
-	return GameSettings.set_value("quiz", "consonants", selected)
+	var error := GameSettings.set_value("quiz", "consonants", selected)
+	if error != OK:
+		return error
+	return GameSettings.set_value("quiz", "difficulties", selected_difficulties)
 
 
 static func load_questions() -> Array[Dictionary]:
@@ -34,6 +43,8 @@ static func load_questions() -> Array[Dictionary]:
 	if database is Dictionary:
 		for consonant in selected:
 			for entry: Dictionary in database.get(consonant, []):
+				if entry.get("difficulty", "") not in selected_difficulties:
+					continue
 				entry["consonant"] = consonant
 				result.append(entry)
 	return result

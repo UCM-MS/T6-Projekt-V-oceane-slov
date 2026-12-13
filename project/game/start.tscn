@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://sprites/WhTipReef_Swim_1.png" id="shark_preview"]
+[ext_resource type="Script" path="res://menu/bubbles.gd" id="bubbles"]
+[ext_resource type="Script" path="res://menu/settings_sheet.gd" id="sheet"]
 [ext_resource type="Script" path="res://menu/hover_button.gd" id="hover"]
 [ext_resource type="Script" path="res://start.gd" id="1"]
 [ext_resource type="Texture2D" path="res://sprites/vos_logo.png" id="2"]
@@ -13,6 +16,7 @@
 [ext_resource type="Script" path="res://menu/paper.gd" id="paper"]
 [ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch"]
 [ext_resource type="Texture2D" path="res://menu/play.svg" id="play"]
+[ext_resource type="Texture2D" path="res://menu/power.svg" id="power"]
 [ext_resource type="Texture2D" path="res://menu/book.svg" id="book"]
 [ext_resource type="Texture2D" path="res://menu/settings.svg" id="settings"]
 [ext_resource type="Texture2D" path="res://menu/sound.svg" id="sound"]
@@ -115,6 +119,7 @@ script = ExtResource("seabed")
 [node name="Grid" type="Node2D" parent="Branding/Seabed"]
 
 [node name="Bubbles" type="Node2D" parent="Branding"]
+script = ExtResource("bubbles")
 
 [node name="TeamLogo" type="TextureRect" parent="Branding"]
 texture_filter = 1
@@ -134,9 +139,9 @@ script = ExtResource("paper")
 
 [node name="GameLogo" type="TextureRect" parent="Menu"]
 offset_left = 56.0
-offset_top = 30.0
+offset_top = 24.0
 offset_right = 356.0
-offset_bottom = 162.0
+offset_bottom = 140.0
 mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
@@ -145,9 +150,9 @@ stretch_mode = 5
 [node name="DiveButton" type="Button" parent="Menu"]
 script = ExtResource("hover")
 offset_left = 51.0
-offset_top = 177.0
+offset_top = 151.0
 offset_right = 362.0
-offset_bottom = 239.0
+offset_bottom = 206.0
 text = "Vstúpiť do vody"
 icon = ExtResource("play")
 icon_alignment = 0
@@ -155,9 +160,9 @@ icon_alignment = 0
 [node name="TutorialButton" type="Button" parent="Menu"]
 script = ExtResource("hover")
 offset_left = 51.0
-offset_top = 255.0
+offset_top = 218.0
 offset_right = 362.0
-offset_bottom = 306.0
+offset_bottom = 264.0
 text = "Tutoriál"
 icon = ExtResource("book")
 icon_alignment = 0
@@ -165,11 +170,21 @@ icon_alignment = 0
 [node name="SettingsButton" type="Button" parent="Menu"]
 script = ExtResource("hover")
 offset_left = 51.0
-offset_top = 321.0
+offset_top = 276.0
 offset_right = 362.0
-offset_bottom = 372.0
+offset_bottom = 322.0
 text = "Nastavenia"
 icon = ExtResource("settings")
+icon_alignment = 0
+
+[node name="QuitButton" type="Button" parent="Menu"]
+script = ExtResource("hover")
+offset_left = 51.0
+offset_top = 334.0
+offset_right = 362.0
+offset_bottom = 380.0
+text = "Vypnúť hru"
+icon = ExtResource("power")
 icon_alignment = 0
 
 [node name="Pearls" type="PanelContainer" parent="Branding"]
@@ -217,8 +232,7 @@ offset_top = 435.0
 offset_right = 902.0
 offset_bottom = 491.0
 rotation = 0.05236
-tooltip_text = "Obchod zatiaľ nie je dostupný."
-disabled = true
+script = ExtResource("hover")
 text = "Obchod"
 alignment = 2
 
@@ -233,26 +247,77 @@ texture = ExtResource("chest")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="ShopSheet" type="PanelContainer" parent="."]
+visible = false
+offset_left = 222.0
+offset_top = 83.0
+offset_right = 738.0
+offset_bottom = 457.0
+
+[node name="Margin" type="MarginContainer" parent="ShopSheet"]
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" type="VBoxContainer" parent="ShopSheet/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="ShopSheet/Margin/Content"]
+text = "Obchod"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+
+[node name="Preview" type="TextureRect" parent="ShopSheet/Margin/Content"]
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("shark_preview")
+
+[node name="Caption" type="Label" parent="ShopSheet/Margin/Content"]
+horizontal_alignment = 1
+text = "Tvoj žralok"
+theme_override_font_sizes/font_size = 21
+
+[node name="Info" type="Label" parent="ShopSheet/Margin/Content"]
+horizontal_alignment = 1
+text = "Ďalšie vzhľady zatiaľ nie sú dostupné."
+
+[node name="ShopBack" type="Button" parent="ShopSheet/Margin/Content"]
+unique_name_in_owner = true
+script = ExtResource("hover")
+custom_minimum_size = Vector2(218, 42)
+size_flags_horizontal = 4
+text = "Späť do menu"
+
 [node name="Settings" type="PanelContainer" parent="."]
+script = ExtResource("sheet")
 visible = false
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = 16.0
-offset_right = 220.0
-offset_bottom = -16.0
+offset_left = -304.0
+offset_top = 36.0
+offset_right = 304.0
+offset_bottom = -28.0
 
 [node name="Margin" type="MarginContainer" parent="Settings"]
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 30
 
 [node name="SettingsBody" type="VBoxContainer" parent="Settings/Margin"]
 layout_mode = 2
 
+[node name="Heading" type="Label" parent="Settings/Margin/SettingsBody"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 31
+text = "Nastavenia"
+horizontal_alignment = 1
+
 [node name="Scroll" type="ScrollContainer" parent="Settings/Margin/SettingsBody"]
+unique_name_in_owner = true
 size_flags_vertical = 3
 layout_mode = 2
 follow_focus = true
@@ -261,17 +326,12 @@ horizontal_scroll_mode = 0
 [node name="Content" type="VBoxContainer" parent="Settings/Margin/SettingsBody/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+theme_override_constants/separation = 8
 alignment = 1
-
-[node name="Heading" type="Label" parent="Settings/Margin/SettingsBody/Scroll/Content"]
-theme_override_font_sizes/font_size = 26
-text = "Nastavenia"
-horizontal_alignment = 1
 
 [node name="Fullscreen" type="CheckButton" parent="Settings/Margin/SettingsBody/Scroll/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 text = "Celá obrazovka"
 
@@ -283,16 +343,19 @@ text = "Režim zobrazenia sa nepodarilo uložiť."
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="Settings/Margin/SettingsBody/Scroll/Content"]
+unique_name_in_owner = true
 text = "Kategórie na precvičovanie"
 horizontal_alignment = 1
 
 [node name="Groups" type="GridContainer" parent="Settings/Margin/SettingsBody/Scroll/Content"]
 unique_name_in_owner = true
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 20
-columns = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 7
 
 [node name="DifficultyDescription" type="Label" parent="Settings/Margin/SettingsBody/Scroll/Content"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Obtiažnosť otázok"
 horizontal_alignment = 1
@@ -303,14 +366,8 @@ layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="SelectionHint" type="Label" parent="Settings/Margin/SettingsBody/Scroll/Content"]
-unique_name_in_owner = true
-visible = false
-text = "Vyber aspoň jednu kategóriu."
-horizontal_alignment = 1
-autowrap_mode = 2
-
 [node name="AudioSettings" parent="Settings/Margin/SettingsBody/Scroll/Content" instance=ExtResource("4_audio_settings")]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="TileBoundaries" type="CheckButton" parent="Settings/Margin/SettingsBody/Scroll/Content"]
@@ -328,17 +385,26 @@ theme_override_font_sizes/font_size = 14
 text = "Zmena platí do vypnutia hry."
 horizontal_alignment = 1
 
+[node name="SelectionHint" type="Label" parent="Settings/Margin/SettingsBody"]
+unique_name_in_owner = true
+visible = false
+text = "Vyber aspoň jednu kategóriu."
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="Actions" type="HBoxContainer" parent="Settings/Margin/SettingsBody"]
-theme_override_constants/separation = 10
+theme_override_constants/separation = 20
 
 [node name="DictionaryButton" type="Button" parent="Settings/Margin/SettingsBody/Actions"]
+script = ExtResource("hover")
 size_flags_horizontal = 3
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "Import / export JSON"
 
 [node name="Done" type="Button" parent="Settings/Margin/SettingsBody/Actions"]
+script = ExtResource("hover")
 size_flags_horizontal = 3
 unique_name_in_owner = true
 text = "Hotovo"
@@ -349,14 +415,14 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
+offset_left = -170.0
 offset_top = -200.0
-offset_right = 280.0
+offset_right = 390.0
 offset_bottom = 200.0
 
 [node name="Margin" type="MarginContainer" parent="Summary"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
+theme_override_constants/margin_left = 42
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
@@ -401,6 +467,7 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="SummaryReplay" type="Button" parent="Summary/Margin/Content/Actions"]
+script = ExtResource("hover")
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(160, 42)
@@ -408,8 +475,9 @@ layout_mode = 2
 text = "Hrať znova"
 
 [node name="SummaryDone" type="Button" parent="Summary/Margin/Content/Actions"]
+script = ExtResource("hover")
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 42)
+custom_minimum_size = Vector2(246, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Hotovo"

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://menu/hover_button.gd" id="hover"]
 [ext_resource type="Script" path="res://shark.gd" id="1"]
 [ext_resource type="Script" path="res://water.gd" id="2"]
 [ext_resource type="Texture2D" path="res://sprites/WhTipReef_Swim_1.png" id="3"]
@@ -90,14 +91,14 @@ polygon = PackedVector2Array(0, 554, 90, 528, 235, 547, 350, 530, 512, 560, 650,
 [node name="TopPanel" type="PanelContainer" parent="HUD"]
 anchor_right = 1.0
 offset_left = 16.0
-offset_top = 12.0
+offset_top = 20.0
 offset_right = -16.0
 mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="HUD/TopPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
+theme_override_constants/margin_left = 40
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 8
@@ -178,6 +179,7 @@ limit_bottom = 1120
 layer = 3
 
 [node name="PauseButton" type="Button" parent="Navigation"]
+script = ExtResource("hover")
 process_mode = 3
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -196,21 +198,21 @@ script = ExtResource("7")
 [node name="Shade" type="ColorRect" parent="Pause"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.65)
+color = Color(0.03, 0.16, 0.22, 0.62)
 
 [node name="Panel" type="PanelContainer" parent="Pause/Shade"]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -132.0
-offset_right = 180.0
-offset_bottom = 132.0
+offset_left = -211.0
+offset_top = -148.0
+offset_right = 211.0
+offset_bottom = 148.0
 
 [node name="Margin" type="MarginContainer" parent="Pause/Shade/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
+theme_override_constants/margin_left = 42
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
@@ -227,6 +229,7 @@ text = "Pauza"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="Pause/Shade/Panel/Margin/Content"]
+script = ExtResource("hover")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
@@ -236,6 +239,7 @@ text = "Pokračovať"
 layout_mode = 2
 
 [node name="MenuButton" type="Button" parent="Pause/Shade/Panel/Margin/Content"]
+script = ExtResource("hover")
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Späť do hlavného menu"

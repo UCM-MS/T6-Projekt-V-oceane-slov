@@ -1,5 +1,6 @@
 extends Control
 
+const SettingsSheet = preload("res://menu/settings_sheet.gd")
 const Paper = preload("res://menu/paper.gd")
 const WordGroups = preload("res://word_groups.gd")
 const GameSettings = preload("res://game_settings.gd")
@@ -12,7 +13,7 @@ var summary_mistakes: Dictionary[String, Dictionary] = {}
 var summary_reward := ""
 var summary_feedback := ""
 
-@onready var settings: PanelContainer = $Settings
+@onready var settings: SettingsSheet = $Settings
 @onready var groups: GridContainer = %Groups
 @onready var difficulties: HBoxContainer = %Difficulties
 @onready var done: Button = %Done
@@ -29,9 +30,15 @@ func _ready() -> void:
 
 	Paper.style_button(%Sound, Paper.CREAM, 18, 24)
 	Paper.style_button(%Shop, Paper.GOLD, 21)
-	%Shop.get_theme_stylebox("disabled").content_margin_right = 14
+	for state in ["normal", "hover", "pressed"]:
+		%Shop.get_theme_stylebox(state).content_margin_right = 14
+	Paper.style_panel($ShopSheet)
+	Paper.style_button(%ShopBack, Paper.GOLD, 18)
+	%Shop.pressed.connect(_toggle_shop.bind(true))
+	%ShopBack.pressed.connect(_toggle_shop.bind(false))
 	%Count.text = str(last_pearls)
 	%Sound.pressed.connect(_toggle_sound)
+	$Menu/QuitButton.pressed.connect(get_tree().quit)
 	_update_sound_icon()
 	WordGroups.load_selection()
 	$DictionaryManager.closed.connect(_on_dictionary_closed)
@@ -49,6 +56,30 @@ func _ready() -> void:
 		$Menu/DiveButton.grab_focus()
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if $ShopSheet.visible:
+		_toggle_shop(false)
+	elif $Summary.visible:
+		_on_summary_done_pressed()
+	elif settings.visible:
+		_on_done_pressed()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _toggle_shop(open: bool) -> void:
+	$ShopSheet.visible = open
+	$Menu.visible = not open
+	%Shop.visible = not open
+	if open:
+		%ShopBack.grab_focus()
+	else:
+		%Shop.grab_focus()
+
+
 func _toggle_sound() -> void:
 	AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 	_update_sound_icon()
@@ -61,31 +92,39 @@ func _update_sound_icon() -> void:
 
 
 func _rebuild_difficulties() -> void:
-	for child in difficulties.get_children():
-		difficulties.remove_child(child)
-		child.queue_free()
+	_clear_choices(difficulties)
 	for difficulty in WordGroups.available_difficulties():
-		var checkbox := CheckBox.new()
-		checkbox.text = difficulty.capitalize()
-		checkbox.button_pressed = difficulty in WordGroups.selected_difficulties
-		checkbox.toggled.connect(_on_difficulty_toggled.bind(difficulty))
-		difficulties.add_child(checkbox)
+		var button := settings.choice(difficulty.capitalize(), difficulty in WordGroups.selected_difficulties, 142)
+		button.toggled.connect(_on_difficulty_toggled.bind(difficulty))
+		difficulties.add_child(button)
+
+
+func _clear_choices(container: Container) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
 
 
 func _rebuild_groups() -> void:
-	for child in groups.get_children():
-		groups.remove_child(child)
-		child.queue_free()
-	for category in WordDatabase.available_categories():
-		var checkbox := CheckBox.new()
-		checkbox.text = category["name"]
-		checkbox.tooltip_text = category["name"]
-		checkbox.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		checkbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		checkbox.custom_minimum_size.x = 150
-		checkbox.button_pressed = category["id"] in WordGroups.selected
-		checkbox.toggled.connect(_on_group_toggled.bind(category["id"]))
-		groups.add_child(checkbox)
+	_clear_choices(groups)
+	var categories := WordDatabase.available_categories()
+	var short_names := categories.all(func(item: Dictionary) -> bool:
+		return item.name.begins_with("Po ") and item.name.length() == 4
+	)
+	var width := 59 if short_names else 230
+	groups.columns = 7 if short_names else 2
+	if not short_names and categories.any(func(item: Dictionary) -> bool:
+		return item.name.length() > 19
+	):
+		groups.columns = 1
+		width = 450
+	for category in categories:
+		var label: String = category.name.trim_prefix("Po ") if short_names else category.name
+		var button := settings.choice(label, category.id in WordGroups.selected, width)
+		button.tooltip_text = category.name
+		button.accessibility_name = category.name
+		button.toggled.connect(_on_group_toggled.bind(category.id))
+		groups.add_child(button)
 
 
 func _update_dive_button() -> void:
@@ -96,19 +135,17 @@ func _update_dive_button() -> void:
 
 
 func _on_dictionary_pressed() -> void:
-	$Branding.hide()
-	$Menu.hide()
 	settings.hide()
 	$DictionaryManager.open()
 
 
 func _on_dictionary_closed() -> void:
-	_rebuild_difficulties()
 	WordGroups.refresh_selection()
+	_rebuild_difficulties()
 	_rebuild_groups()
 	_update_selection_hint()
 	_update_dive_button()
-	settings.show()
+	_show_settings()
 	%DictionaryButton.grab_focus()
 
 
@@ -145,8 +182,14 @@ func _show_dive_summary() -> void:
 		else:
 			_show_mistake_groups()
 
-	$Branding.hide()
+	Paper.style_panel($Summary)
+	Paper.add_portrait($Summary, Vector2(-142, 204))
+	Paper.style_button(%SummaryReplay, Paper.GOLD, 18)
+	Paper.style_button(%SummaryDone, Paper.CORAL, 18)
+	%SummaryReward.add_theme_color_override("font_color", Color("116856"))
 	$Menu.hide()
+	%Shop.hide()
+	%Pearls.hide()
 	$Summary.show()
 	var action: Button = %SummaryReplay if completed else %SummaryDone
 	action.grab_focus()
@@ -174,7 +217,8 @@ func _show_mistake_groups() -> void:
 
 func _on_summary_done_pressed() -> void:
 	$Summary.hide()
-	$Branding.show()
+	%Shop.show()
+	%Pearls.show()
 	$Menu.show()
 	$Menu/DiveButton.grab_focus()
 
@@ -198,10 +242,16 @@ func _on_settings_pressed() -> void:
 	WordGroups.refresh_selection()
 	_rebuild_groups()
 	_update_selection_hint()
-	$Branding.hide()
-	$Menu.hide()
-	settings.show()
+	_show_settings()
 	fullscreen_button.grab_focus()
+
+
+func _show_settings() -> void:
+	$Menu.hide()
+	$Branding.show()
+	%Shop.hide()
+	%Pearls.hide()
+	settings.show()
 
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
@@ -257,6 +307,8 @@ func _on_done_pressed() -> void:
 	%SelectionHint.hide()
 	_update_dive_button()
 	settings.hide()
+	%Shop.show()
+	%Pearls.show()
 	$Branding.show()
 	$Menu.show()
 	$Menu/SettingsButton.grab_focus()

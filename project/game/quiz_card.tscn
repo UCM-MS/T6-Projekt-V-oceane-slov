@@ -1,49 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://menu/hover_button.gd" id="hover"]
 [ext_resource type="Script" path="res://quiz_card.gd" id="1"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.06, 0.15, 0.21, 0.8)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.31, 0.46, 0.55, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-bg_color = Color(0.12, 0.26, 0.35, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.31, 0.46, 0.55, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
-bg_color = Color(0.17, 0.34, 0.45, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
-draw_center = false
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.55, 0.89, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_correct"]
 bg_color = Color(0.13, 0.29, 0.22, 1)
@@ -69,32 +27,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_next"]
-bg_color = Color(0.53, 0.87, 0.97, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_next_hover"]
-bg_color = Color(0.68, 0.94, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="Theme" id="Theme_quiz"]
-default_font_size = 20
-Button/colors/font_color = Color(0.95, 0.98, 1, 1)
-Button/colors/font_disabled_color = Color(0.70, 0.77, 0.81, 1)
-Button/styles/disabled = SubResource("StyleBoxFlat_button")
-Button/styles/focus = SubResource("StyleBoxFlat_focus")
-Button/styles/hover = SubResource("StyleBoxFlat_hover")
-Button/styles/normal = SubResource("StyleBoxFlat_button")
-Button/styles/pressed = SubResource("StyleBoxFlat_hover")
-Label/colors/font_color = Color(0.80, 0.89, 0.94, 1)
-RichTextLabel/colors/default_color = Color(0.95, 0.98, 1, 1)
-
 [node name="Quiz" type="CanvasLayer"]
 process_mode = 3
 layer = 2
@@ -106,23 +38,21 @@ incorrect_style = SubResource("StyleBoxFlat_incorrect")
 [node name="Shade" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.008, 0.03, 0.05, 0.52)
+color = Color(0.03, 0.17, 0.23, 0.47)
 
 [node name="Card" type="Panel" parent="Shade"]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -258.0
-offset_right = 320.0
-offset_bottom = 258.0
-theme = SubResource("Theme_quiz")
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+offset_left = -300.0
+offset_top = -247.0
+offset_right = 380.0
+offset_bottom = 255.0
 
 [node name="Context" type="Label" parent="Shade/Card"]
 unique_name_in_owner = true
-offset_left = 24.0
+offset_left = 42.0
 offset_top = 12.0
 offset_right = 400.0
 offset_bottom = 38.0
@@ -142,18 +72,19 @@ horizontal_alignment = 2
 [node name="Instruction" type="Label" parent="Shade/Card"]
 unique_name_in_owner = true
 anchor_right = 1.0
-offset_left = 24.0
+offset_left = 42.0
 offset_top = 40.0
 offset_right = -24.0
 offset_bottom = 69.0
+theme_override_font_sizes/font_size = 24
 text = "Vyber odpoveď"
 
 [node name="WorkedExample" type="RichTextLabel" parent="Shade/Card"]
 unique_name_in_owner = true
 visible = false
 anchor_right = 1.0
-offset_left = 24.0
-offset_top = 102.0
+offset_left = 42.0
+offset_top = 125.0
 offset_right = -24.0
 offset_bottom = 430.0
 mouse_filter = 2
@@ -166,10 +97,10 @@ autowrap_mode = 3
 [node name="Question" type="RichTextLabel" parent="Shade/Card"]
 unique_name_in_owner = true
 anchor_right = 1.0
-offset_left = 24.0
-offset_top = 72.0
+offset_left = 42.0
+offset_top = 79.0
 offset_right = -24.0
-offset_bottom = 176.0
+offset_bottom = 179.0
 mouse_filter = 2
 theme_override_font_sizes/normal_font_size = 32
 scroll_active = false
@@ -178,33 +109,37 @@ autowrap_mode = 3
 [node name="Answers" type="GridContainer" parent="Shade/Card"]
 unique_name_in_owner = true
 anchor_right = 1.0
-offset_left = 24.0
+offset_left = 42.0
 offset_top = 180.0
 offset_right = -24.0
 offset_bottom = 316.0
-theme_override_constants/h_separation = 12
+theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 8
 columns = 2
 
 [node name="Answer1" type="Button" parent="Shade/Card/Answers"]
+script = ExtResource("hover")
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 
 [node name="Answer2" type="Button" parent="Shade/Card/Answers"]
+script = ExtResource("hover")
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 
 [node name="Answer3" type="Button" parent="Shade/Card/Answers"]
+script = ExtResource("hover")
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 
 [node name="Answer4" type="Button" parent="Shade/Card/Answers"]
+script = ExtResource("hover")
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -213,40 +148,35 @@ theme_override_font_sizes/font_size = 36
 [node name="Feedback" type="RichTextLabel" parent="Shade/Card"]
 unique_name_in_owner = true
 anchor_right = 1.0
-offset_left = 24.0
-offset_top = 321.0
+offset_left = 42.0
+offset_top = 326.0
 offset_right = -24.0
-offset_bottom = 458.0
+offset_bottom = 435.0
 theme_override_constants/line_separation = 1
 theme_override_font_sizes/normal_font_size = 18
 theme_override_font_sizes/bold_font_size = 18
 autowrap_mode = 3
 
 [node name="HintButton" type="Button" parent="Shade/Card"]
+script = ExtResource("hover")
 unique_name_in_owner = true
-offset_left = 24.0
-offset_top = 462.0
+offset_left = 42.0
+offset_top = 444.0
 offset_right = 214.0
-offset_bottom = 502.0
+offset_bottom = 484.0
 toggle_mode = true
 text = "Nápoveda"
 
 [node name="NextButton" type="Button" parent="Shade/Card"]
+script = ExtResource("hover")
 unique_name_in_owner = true
 visible = false
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -260.0
-offset_top = 462.0
+offset_left = -340.0
+offset_top = 444.0
 offset_right = -24.0
-offset_bottom = 502.0
-theme_override_colors/font_color = Color(0.04, 0.15, 0.20, 1)
-theme_override_colors/font_focus_color = Color(0.04, 0.15, 0.20, 1)
-theme_override_colors/font_hover_color = Color(0.04, 0.15, 0.20, 1)
-theme_override_colors/font_pressed_color = Color(0.04, 0.15, 0.20, 1)
-theme_override_styles/hover = SubResource("StyleBoxFlat_next_hover")
-theme_override_styles/normal = SubResource("StyleBoxFlat_next")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_next_hover")
+offset_bottom = 484.0
 text = "Plávať ďalej"
 
 [connection signal="toggled" from="Shade/Card/HintButton" to="." method="_on_hint_toggled"]

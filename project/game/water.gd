@@ -1,5 +1,6 @@
 extends Node2D
 
+const Paper = preload("res://menu/paper.gd")
 const WordGroups = preload("res://word_groups.gd")
 const QuizCard = preload("res://quiz_card.gd")
 const START_SCENE := preload("res://start.tscn")
@@ -45,6 +46,15 @@ var challenge := {}
 @onready var hud: CanvasLayer = $HUD
 @onready var progress: Label = %Progress
 @onready var chomp: AudioStreamPlayer = $Chomp
+
+
+func _style_dive() -> void:
+	$Water/Fill.color = Color("49bab3")
+	$DistantRidge/Silhouette.color = Color("328e97")
+	$MiddleRidge/Silhouette.color = Color("24687b")
+	$NearRidge/Silhouette.color = Color("17445a")
+	Paper.style_panel($HUD/TopPanel)
+	Paper.style_button($Navigation/PauseButton, Paper.CREAM, 18)
 
 
 func _load_questions() -> bool:

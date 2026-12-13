@@ -25,7 +25,7 @@ var crab: Sprite2D
 
 func _ready() -> void:
 	cutout_material.shader = CUTOUT
-	$Bubbles.draw.connect(_draw_bubbles)
+	$Bubbles.setup($Seabed, 0.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	for i in 10:
@@ -106,11 +106,3 @@ func _cross_screen(sprite: Sprite2D, start_x: float, speed: float) -> void:
 	var distance := fposmod(start_x + MARGIN + elapsed * speed, 2.0 * span)
 	sprite.position.x = minf(distance, 2.0 * span - distance) - MARGIN
 	sprite.flip_h = (distance >= span) != (speed < 0.0)
-
-
-func _draw_bubbles() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 62
-	for i in 42:
-		var point := Vector2(rng.randf_range(0, 960), rng.randf_range(10, 380))
-		$Bubbles.draw_arc(point, rng.randf_range(1, 6), 0, TAU, 18, Color(0.87, 1, 0.97, 0.47), 1.2, true)

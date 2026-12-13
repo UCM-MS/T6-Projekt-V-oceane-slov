@@ -1,11 +1,19 @@
 extends CanvasLayer
 
+const Paper = preload("res://menu/paper.gd")
+
 var previous_focus: Control
 var was_paused := false
 
 @onready var resume_button: Button = %ResumeButton
 @onready var pause_button: Button = $"../Navigation/PauseButton"
 @onready var quiz: CanvasLayer = $"../Quiz"
+
+
+func _ready() -> void:
+	Paper.style_panel($Shade/Panel)
+	Paper.style_button(resume_button, Paper.GOLD, 19)
+	Paper.style_button($Shade/Panel/Margin/Content/MenuButton, Paper.CREAM, 18)
 
 
 func _input(event: InputEvent) -> void:

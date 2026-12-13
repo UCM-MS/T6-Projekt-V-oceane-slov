@@ -25,5 +25,5 @@ script = ExtResource("3")
 script = ExtResource("4")
 
 [node name="Message" parent="HUD/TopPanel/Margin/Row/Guidance" index="0"]
-theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_colors/font_color = Color(0.06, 0.33, 0.31, 1)
 text = ""

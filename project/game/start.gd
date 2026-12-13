@@ -1,9 +1,11 @@
 extends Control
 
+const Paper = preload("res://menu/paper.gd")
 const WordGroups = preload("res://word_groups.gd")
 const GameSettings = preload("res://game_settings.gd")
 const WordDatabase = preload("res://word_database.gd")
 
+var last_pearls := 0
 var summary_correct := 0
 var summary_answered := -1
 var summary_mistakes: Dictionary[String, Dictionary] = {}
@@ -25,9 +27,15 @@ func _ready() -> void:
 		_set_fullscreen(fullscreen)
 	fullscreen_button.set_pressed_no_signal(fullscreen)
 
+	Paper.style_button(%Sound, Paper.CREAM, 18, 24)
+	Paper.style_button(%Shop, Paper.GOLD, 21)
+	%Shop.get_theme_stylebox("disabled").content_margin_right = 14
+	%Count.text = str(last_pearls)
+	%Sound.pressed.connect(_toggle_sound)
+	_update_sound_icon()
 	WordGroups.load_selection()
 	$DictionaryManager.closed.connect(_on_dictionary_closed)
-	var boundaries: CheckButton = $Menu/TileBoundaries
+	var boundaries: CheckButton = %TileBoundaries
 	boundaries.set_pressed_no_signal(GameSettings.show_tile_boundaries())
 	_rebuild_groups()
 
@@ -39,6 +47,17 @@ func _ready() -> void:
 		_show_dive_summary()
 	else:
 		$Menu/DiveButton.grab_focus()
+
+
+func _toggle_sound() -> void:
+	AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
+	_update_sound_icon()
+
+
+func _update_sound_icon() -> void:
+	var muted := AudioServer.is_bus_mute(0)
+	%Sound.icon = preload("res://menu/silent.svg") if muted else preload("res://menu/sound.svg")
+	%Sound.tooltip_text = "Zapnúť zvuk" if muted else "Stíšiť zvuk"
 
 
 func _rebuild_difficulties() -> void:
@@ -79,6 +98,7 @@ func _update_dive_button() -> void:
 func _on_dictionary_pressed() -> void:
 	$Branding.hide()
 	$Menu.hide()
+	settings.hide()
 	$DictionaryManager.open()
 
 
@@ -88,9 +108,8 @@ func _on_dictionary_closed() -> void:
 	_rebuild_groups()
 	_update_selection_hint()
 	_update_dive_button()
-	$Branding.show()
-	$Menu.show()
-	$Menu/DictionaryButton.grab_focus()
+	settings.show()
+	%DictionaryButton.grab_focus()
 
 
 func set_dive_summary(correct: int, answered: int, mistakes: Dictionary[String, Dictionary]) -> void:
@@ -100,6 +119,7 @@ func set_dive_summary(correct: int, answered: int, mistakes: Dictionary[String, 
 
 
 func set_expedition_result(pearls: int, bonus_points: int, last_answer_feedback: String) -> void:
+	last_pearls = pearls
 	summary_reward = "Odmena · Perly %d · Bonusové body +%d" % [pearls, bonus_points]
 	summary_feedback = last_answer_feedback
 

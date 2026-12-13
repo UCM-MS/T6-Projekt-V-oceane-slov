@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="sk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V oceáne slov · Editor otázok</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f7;color:#163746;font:15px/1.45 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#0b3042;color:white;padding:18px max(3vw,calc(50vw - 600px))}
+header strong{font-size:20px;letter-spacing:-.6px}
+header span{color:#9edfd7}
+.grow{flex:1}
+button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #c5d6db;border-radius:9px;padding:9px 13px;min-width:0}
+button{font-weight:600;cursor:pointer;transition:background .12s}
+button:hover{background:#e2f5f4}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:#08756e;border-color:transparent}
+.primary:hover{background:#075952}
+header button{background:#20495c;border-color:#416375}
+header button:hover{background:#315c6e}
+header .primary{color:#092e39;background:#77ead4}
+header .primary:hover{background:#aaf6e7}
+.danger{color:#a93536}
+main{max-width:1240px;padding:28px 20px;margin:auto}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:29px;letter-spacing:-1px}
+h2{font-size:18px}
+small,.muted{color:#526f7a;font-size:14px}
+#state{min-height:26px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:255px 1fr;gap:20px;align-items:start}
+section,aside,dialog{background:white;border:1px solid #dae6e9;border-radius:16px;padding:20px;min-width:0}
+aside button{display:flex;justify-content:space-between;width:100%;margin:4px 0;text-align:left;overflow-wrap:anywhere;border-color:transparent;gap:10px}
+aside .current{background:#daf5ee;color:#00665e}
+aside .add{border:1px dashed #91aeb6;margin-top:16px}
+#list{margin-top:20px}
+.item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:16px 0;border-top:1px solid #e3edef;overflow-wrap:anywhere}
+.item strong{display:block;font-size:16px;margin-bottom:5px}
+.tag{font-size:12px;display:inline-block;background:#e1f4ef;color:#036257;padding:3px 9px;border-radius:8px;margin-right:8px;text-transform:capitalize}
+.medium{background:#fff0d3;color:#865609}
+.hard{background:#ffdfda;color:#99332b}
+#search{width:100%;margin:12px 0 0}
+dialog{color:inherit;width:min(1140px,96vw);max-height:95vh;padding:24px}
+dialog::backdrop{background:#061f30a6}
+#categoryDialog{width:430px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:24px}
+label,legend{font-weight:600;font-size:14px}
+label{display:block;margin-bottom:9px}
+label input:not([type=radio],[type=checkbox]),textarea,select{display:block;width:100%;font-weight:400;margin-top:5px}
+textarea{resize:vertical}
+fieldset{padding:0;border:0;margin:0 0 8px;min-width:0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.choices label{display:flex;gap:4px;margin:0;align-items:center}
+input[type=radio],input[type=checkbox]{accent-color:#08756e;width:18px;height:18px;flex-shrink:0}
+footer{justify-content:flex-end;margin-top:16px}
+.preview{color:#edf8ff;background:#102d40;border:1px solid #376078;border-radius:14px;padding:20px;overflow-wrap:anywhere}
+#previewText{white-space:pre-wrap;min-height:100px;line-height:1.2;margin:14px 0}
+#previewOptions div{display:grid;place-items:center;position:relative;text-align:center;min-height:64px;white-space:pre-line;background:#20465e;border:1px solid #49718b;border-radius:9px;padding:4px 8%;line-height:1.18}
+#previewOptions .right{border-color:#6fe6c1;background:#15534e}
+.right:after{position:absolute;right:5%;content:'✓';font-size:18px}
+#feedback{max-height:135px;overflow:auto;white-space:pre-wrap;margin:20px 0 0}
+#error{color:#ac3227;min-height:24px}
+@media(max-width:850px){.grid,.split{grid-template-columns:1fr}aside button{display:inline-flex;width:auto}main{padding:12px}dialog{padding:14px}}
+</style>
+<header><strong>≋ &nbsp; V oceáne slov</strong><span>Editor otázok</span><div class="grow"></div>
+<button id="newSet">Nová sada</button><button id="open">Otvoriť JSON</button>
+<input hidden type="file" id="file" accept=".json,application/json">
+<button id="download" class="primary">↓ Exportovať JSON</button></header>
+<main>
+<h1 id="title">Nová sada</h1>
+<p id="state" class="muted" role="status"></p>
+<div class="grid">
+<aside><h2>Kategórie</h2><div id="categories"></div><button id="addCategory" class="add">＋ Nová kategória</button></aside>
+<section>
+<div class="row"><strong class="grow" id="name"></strong><button id="editCategory">Upraviť kategóriu</button><button id="add" class="primary">＋ Nová otázka</button></div>
+<input type="search" id="search" aria-label="Hľadať otázky" placeholder="Hľadať v otázkach a odpovediach…">
+<div id="list"></div>
+</section>
+</div>
+</main>
+<dialog id="categoryDialog"><form id="categoryForm">
+<h2>Kategória</h2>
+<label>Názov<input id="categoryName" required maxlength="32" autofocus></label>
+<label class="row"><input type="checkbox" id="enabled">Zobraziť v hre</label>
+<footer><button type="button" class="danger" id="deleteCategory">Odstrániť</button><div class="grow"></div><button type="button" data-close>Zrušiť</button><button class="primary">Uložiť</button></footer>
+</form></dialog>
+<dialog id="editor"><form id="form">
+<div class="split">
+<div>
+<h2 id="editorTitle"></h2>
+<div class="row">
+<label class="grow">Typ<select id="type"><option value="fill_blank">Doplňovačka</option><option value="multiple_choice">Výber odpovede</option></select></label>
+<label>Obtiažnosť<select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+</div>
+<label>Otázka <small id="tip"></small><textarea id="question" maxlength="500" required autofocus rows="2"></textarea></label>
+<fieldset><legend>Označ správnu odpoveď</legend><div class="choices" id="answers"></div></fieldset>
+<label>Nápoveda<textarea id="hint" required rows="2" maxlength="1000"></textarea></label>
+<label>Vysvetlenie<textarea id="explanation" required rows="2" maxlength="2000"></textarea></label>
+</div>
+<div>
+<h2>Náhľad v hre</h2>
+<div class="preview">
+<strong id="instruction"></strong><div id="previewText"></div>
+<div class="choices" id="previewOptions"></div><div id="feedback"></div>
+</div>
+<p class="muted">Veľkosť písma je orientačná. Konečné rozmery skontroluje aj hra pri importe.</p>
+<p id="error" role="alert"></p>
+</div>
+</div>
+<footer><button type="button" class="danger" id="delete">Odstrániť</button><div class="grow"></div><button type="button" data-close>Zrušiť</button><button class="primary">Uložiť otázku</button></footer>
+</form></dialog>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const node = (tag,text,style='') => {
+  const item=document.createElement(tag)
+  item.textContent=text
+  item.className=style
+  return item
+}
+const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-')
+const letters=['i','í','y','ý']
+const canvas=document.createElement('canvas').getContext('2d')
+function width(text,size){
+  canvas.font=size+'px Arial, sans-serif'
+  return canvas.measureText(text).width
+}
+function layout(options){
+  for(const size of [36,30,26,22,20,18]){
+    const lines=options.map(value=>{
+      if(width(value,size)<=196) return value
+      if(size<=20){
+        for(let i=1;i<value.length;i++){
+          if(value[i]===' ' && Math.max(width(value.slice(0,i),size),width(value.slice(i+1),size))<=196)
+            return value.slice(0,i)+'\n'+value.slice(i+1)
+        }
+      }
+      return null
+    })
+    if(!lines.includes(null)) return {size,lines}
+  }
+}
+function questionSize(q){
+  for(const size of [32,28,24,22,20,18]){
+    if([q.question,q.question.replace('_',()=>q.answer)].every(text=>{
+      let count=0
+      for(const line of text.split('\n')){
+        count++
+        let row=''
+        for(const word of line.split(' ')){
+          if(width(word,size)>520) return false
+          const next=row?row+' '+word:word
+          if(width(next,size)>520){count++;row=word}else row=next
+        }
+      }
+      return count*size*1.35<=88
+    })) return size
+  }
+}
+function requireValue(ok,msg){if(!ok) throw Error(msg)}
+function textValue(value,max){
+  return typeof value==='string' && value.trim() && value.length<=max
+}
+function checkQuestion(q){
+  requireValue(q && textValue(q.id,180),'Chýba ID otázky.')
+  requireValue(['easy','medium','hard'].includes(q.difficulty),'Neznáma obtiažnosť.')
+  requireValue(['fill_blank','multiple_choice'].includes(q.type),'Neznámy typ otázky.')
+  requireValue(textValue(q.question,500),'Doplň otázku do 500 znakov.')
+  requireValue(q.question.split('_').length===(q.type==='fill_blank'?2:1),'Použi presne jeden znak _ iba v doplňovačke.')
+  requireValue(Array.isArray(q.options) && q.options.length===4 && q.options.every(x=>textValue(x,80)&&!/[\r\n\t]/.test(x)),'Zadaj štyri odpovede.')
+  requireValue(new Set(q.options.map(x=>x.trim())).size===4,'Odpovede sa opakujú.')
+  requireValue(q.options.includes(q.answer),'Označ správnu odpoveď.')
+  requireValue(layout(q.options),'Skráť odpovede na najviac dva riadky.')
+  requireValue(questionSize(q),'Skráť otázku alebo dopĺňaný text.')
+  requireValue(textValue(q.hint,1000)&&textValue(q.explanation,2000),'Doplň nápovedu a vysvetlenie.')
+}
+function validate(data){
+  requireValue(data && typeof data==='object' && !Array.isArray(data),'Neplatný súbor.')
+  const legacy=!('categories' in data)||data.version!==2
+  if(!('categories' in data)){
+    requireValue(Object.keys(data).length>0,'Chýbajú kategórie.')
+    data={version:1,categories:Object.entries(data).map(([id,words])=>({id,name:id.length===1?'Po '+id.toUpperCase():id,words}))}
+  }
+  requireValue([1,2].includes(data.version)&&Array.isArray(data.categories)&&data.categories.length<=100,'Neplatná verzia alebo počet kategórií.')
+  const ids=new Set(),names=new Set(),questions=new Set()
+  const categories=data.categories.map(c=>{
+    requireValue(c && textValue(c.name,32),'Skontroluj názov kategórie.')
+    const name=c.name.trim(),id=c.id===undefined?uid():c.id
+    requireValue(textValue(id,80)&&!ids.has(id)&&!names.has(name.toLowerCase()),'Duplicitná alebo neplatná kategória '+name)
+    ids.add(id);names.add(name.toLowerCase())
+    const list=legacy?c.words:c.questions
+    requireValue(Array.isArray(list)&&(c.enabled===undefined||typeof c.enabled==='boolean'),'Chybná kategória '+name)
+    return {id,name,enabled:c.enabled??true,questions:list.map((entry,i)=>{
+      try{
+        let q=entry
+        if(legacy){
+          requireValue(textValue(entry.word,80),'Chýba slovo.')
+          q={id:id+'_'+entry.word,type:'fill_blank',difficulty:entry.difficulty,question:entry.sentence,options:letters,answer:entry.answer,hint:entry.hint,explanation:entry.explanation}
+        }
+        checkQuestion(q)
+        requireValue(!questions.has(q.id.trim()),'Opakované ID otázky.')
+        questions.add(q.id.trim())
+        return {...q,id:q.id.trim(),options:q.options.map(x=>x.trim()),answer:q.answer.trim()}
+      }catch(e){throw Error(name+' · '+(i+1)+' · '+e.message)}
+    })}
+  })
+  requireValue(questions.size<=10000,'Najviac 10 000 otázok.')
+  const result={version:2,categories}
+  requireValue(new Blob([JSON.stringify(result,null,2)+'\n']).size<=5000000,'Maximum je 5 MB.')
+  return result
+}
+let db={version:2,categories:[]},selected,editing,dirty=false,addingCategory
+const current=()=>db.categories.find(c=>c.id===selected)
+const canReplace=()=>!dirty||confirm('Zmeny ešte nie sú exportované. Zahodiť ich?')
+function render(){
+  const c=current()
+  $('categories').replaceChildren()
+  for(const item of db.categories){
+    const button=node('button',item.name,item===c?'current':'')
+    button.append(node('small',item.enabled?item.questions.length:'skrytá'))
+    button.onclick=()=>{selected=item.id;$('search').value='';render()}
+    $('categories').append(button)
+  }
+  $('name').textContent=c?c.name:'Začni kategóriou'
+  $('editCategory').disabled=$('add').disabled=$('search').disabled=!c
+  $('list').replaceChildren()
+  const term=$('search').value.toLowerCase().trim()
+  for(const q of c?.questions||[]){
+    if(![q.question,...q.options].join(' ').toLowerCase().includes(term))continue
+    const row=node('div','','item'),body=node('div',''),edit=node('button','Upraviť')
+    body.append(node('strong',q.question),node('span',q.difficulty,'tag '+q.difficulty),node('small',(q.type==='fill_blank'?'Doplňovačka':'Výber')+'   ·   ✓ '+q.answer))
+    edit.onclick=()=>showQuestion(q)
+    row.append(body,edit)
+    $('list').append(row)
+  }
+  if(!$('list').childElementCount)$('list').append(node('p',!c?'Otvor JSON z hry alebo vytvor prvú kategóriu.':term?'Žiadna zhoda.':'Pridaj prvú otázku do kategórie.','muted'))
+  const total=db.categories.reduce((n,k)=>n+k.questions.length,0)
+  $('state').textContent='Počet otázok: '+total+'   ·   Kategórie: '+db.categories.length+'   ·   '+(dirty?'Zmeny sú iba v editore. Exportuj JSON pred zatvorením.':'Offline editor · súbory zostávajú v počítači')
+}
+function changed(){
+  dirty=true
+  $('search').value=''
+  render()
+}
+function replace(data,title){
+  db=data;selected=db.categories[0]?.id;dirty=false
+  $('title').textContent=title
+  $('search').value=''
+  render()
+}
+$('newSet').onclick=()=>{if(canReplace())replace({version:2,categories:[]},'Nová sada')}
+$('search').oninput=render
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  if(!file)return
+  $('file').value=''
+  try{
+    requireValue(file.size<=5000000,'Maximum je 5 MB.')
+    const next=validate(JSON.parse(await file.text()))
+    if(canReplace())replace(next,file.name)
+  }catch(e){alert('Súbor sa nepodarilo načítať. '+e.message)}
+}
+$('download').onclick=()=>{
+  try{
+    const data=validate(db)
+    if(!data.categories.some(c=>c.enabled&&c.questions.length)&&!confirm('Sada nemá aktívne otázky. Exportovať ju aj tak?'))return
+    const a=node('a','')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}))
+    a.download='questions.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    dirty=false;render()
+  }catch(e){alert(e.message)}
+}
+window.onbeforeunload=e=>{if(dirty||$('editor').open){e.preventDefault();e.returnValue=''}}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+function showCategory(add){
+  addingCategory=add
+  $('categoryName').value=add?'':current().name
+  $('enabled').checked=add||current().enabled
+  $('deleteCategory').hidden=add
+  $('categoryDialog').showModal()
+}
+$('addCategory').onclick=()=>showCategory(true)
+$('editCategory').onclick=()=>showCategory(false)
+$('categoryForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('categoryName').value.trim(),enabled=$('enabled').checked
+  if(!name||db.categories.some(c=>(addingCategory||c!==current())&&c.name.toLowerCase()===name.toLowerCase()))return alert('Zadaj jedinečný názov.')
+  if(addingCategory){
+    if(db.categories.length>=100)return alert('Najviac 100 kategórií.')
+    selected=uid();db.categories.push({id:selected,name,enabled,questions:[]})
+  }else Object.assign(current(),{name,enabled})
+  $('categoryDialog').close();changed()
+}
+$('deleteCategory').onclick=()=>{
+  if(!confirm('Odstrániť kategóriu aj všetky jej otázky?'))return
+  db.categories.splice(db.categories.indexOf(current()),1)
+  selected=db.categories[0]?.id
+  $('categoryDialog').close();changed()
+}
+for(let i=0;i<4;i++){
+  const label=node('div','','row'),radio=node('input',''),field=node('input','')
+  Object.assign(radio,{type:'radio',name:'correct',value:i,required:true,id:'r'+i})
+  Object.assign(field,{id:'a'+i,required:true,maxLength:80,placeholder:'Odpoveď '+(i+1)})
+  radio.setAttribute('aria-label','Správna odpoveď '+(i+1))
+  field.style.flex='1';field.setAttribute('aria-label',field.placeholder)
+  label.append(radio,field)
+  $('answers').append(label)
+}
+function showQuestion(q){
+  editing=q
+  $('editorTitle').textContent=(q?'Úprava':'Nová otázka')+' · '+current().name
+  $('delete').hidden=!q
+  $('type').value=q?.type||'fill_blank'
+  $('level').value=q?.difficulty||'easy'
+  for(const key of ['question','hint','explanation'])$(key).value=q?.[key]||''
+  for(let i=0;i<4;i++){
+    $('a'+i).value=q?q.options[i]:letters[i]
+    $('r'+i).checked=!!q&&q.answer===q.options[i]
+  }
+  $('editor').showModal()
+  preview()
+}
+$('add').onclick=()=>showQuestion(null)
+function readForm(){
+  const options=letters.map((_,i)=>$('a'+i).value.trim())
+  const answer=options[document.querySelector('input[name=correct]:checked')?.value]
+  return {id:editing?.id||'draft',type:$('type').value,difficulty:$('level').value,question:$('question').value.trim(),options,answer,hint:$('hint').value.trim(),explanation:$('explanation').value.trim()}
+}
+$('type').onchange=()=>{
+  const q=readForm()
+  if(q.options.join()===letters.join()||q.options.every(x=>!x)){
+    for(let i=0;i<4;i++){
+      $('a'+i).value=q.type==='fill_blank'?letters[i]:''
+      $('r'+i).checked=false
+    }
+  }
+  preview()
+}
+function preview(){
+  const q=readForm(),fill=q.type==='fill_blank'
+  $('tip').textContent=fill?'· medzeru označ znakom _':''
+  $('instruction').textContent=fill?'Doplň chýbajúcu časť':'Vyber správnu odpoveď'
+  $('previewText').textContent=q.question||'Tu sa zobrazí zadanie'
+  $('previewText').style.fontSize=(questionSize(q)||18)+'px'
+  const fit=layout(q.options)
+  $('previewOptions').replaceChildren()
+  q.options.forEach((value,i)=>{
+    const choice=node('div',fit?.lines[i]||value||'…',value&&value===q.answer?'right':'')
+    choice.style.fontSize=(fit?.size||18)+'px'
+    $('previewOptions').append(choice)
+  })
+  $('feedback').textContent=[q.hint?'Nápoveda · '+q.hint:'',q.explanation].filter(Boolean).join('\n')
+  try{checkQuestion(q);$('error').textContent=''}catch(e){$('error').textContent=e.message}
+}
+$('form').oninput=preview
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  const q=readForm()
+  try{checkQuestion(q)}catch(e){$('error').textContent=e.message;return}
+  if(editing)Object.assign(editing,q)
+  else{
+    if(db.categories.reduce((n,c)=>n+c.questions.length,0)>=10000)return alert('Najviac 10 000 otázok.')
+    q.id=uid()
+    current().questions.push(q)
+  }
+  $('editor').close();changed()
+}
+$('delete').onclick=()=>{
+  if(!confirm('Odstrániť otázku?'))return
+  current().questions.splice(current().questions.indexOf(editing),1)
+  $('editor').close();changed()
+}
+render()
+</script>
+</html>

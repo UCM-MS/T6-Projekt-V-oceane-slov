@@ -37,7 +37,7 @@ var pearls := 0
 var mistakes: Dictionary[String, Dictionary] = {}
 
 ## A task of several questions (e.g. the captain's log); empty during normal swimming.
-## Keys: title, count, needed, intro, opening_question, answered, correct, used, on_finish, result.
+## Keys: title, count, needed, intro, answered, correct, used, on_finish, result.
 var challenge := {}
 
 @onready var shark = $Shark
@@ -50,17 +50,17 @@ var challenge := {}
 func _load_questions() -> bool:
 	question_pool = WordGroups.load_questions()
 	if question_pool.is_empty():
-		push_error("Slovník neobsahuje otázky pre zvolené skupiny.")
 		set_physics_process(false)
-		progress.text = "Otázky sa nepodarilo načítať."
+		shark.set_physics_process(false)
+		progress.text = "Žiadne otázky pre tento výber. Zmeň výber v nastaveniach."
 		return false
 	return true
 
 
 func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2Array,
-		swim_floor: PackedVector2Array) -> void:
+		swim_floor: PackedVector2Array) -> bool:
 	if not _load_questions():
-		return
+		return false
 	var section_width := bounds.size.x / section_count
 	for section in range(section_count):
 		var section_bounds := bounds
@@ -77,6 +77,7 @@ func _start_encounters(bounds: Rect2, section_count: int, seabed: PackedVector2A
 				creatures.append(creature)
 				_place_creature(creature)
 	_update_progress()
+	return true
 
 
 func _place_creature(creature: Fish) -> void:
@@ -155,15 +156,11 @@ func _open_question() -> void:
 func _pick_question() -> Dictionary:
 	if challenge.is_empty():
 		return WordGroups.pick_question(question_pool)
-	var question: Dictionary
-	if challenge["answered"] == 0 and challenge.has("opening_question"):
-		question = challenge["opening_question"]
-	else:
-		var unused := question_pool.filter(func(entry: Dictionary) -> bool:
-			return not entry["word"] in challenge["used"]
-		)
-		question = WordGroups.pick_question(unused if not unused.is_empty() else question_pool)
-	challenge["used"].append(question["word"])
+	var unused := question_pool.filter(func(entry: Dictionary) -> bool:
+		return not entry["id"] in challenge["used"]
+	)
+	var question := WordGroups.pick_question(unused if not unused.is_empty() else question_pool)
+	challenge["used"].append(question["id"])
 	return question
 
 
@@ -203,20 +200,20 @@ func _record_challenge_answer() -> void:
 	quiz.show_next(action, result["message"])
 
 
-func _show_answer(letter: String) -> void:
+func _show_answer(choice: String) -> void:
 	if resolving_answer or not quiz.visible or not quiz.accepts_answer:
 		return
 
 	var entry := current_question
-	answer_correct = letter == entry["answer"]
-	var mastered := WordGroups.record_answer(entry["word"], answer_correct)
+	answer_correct = choice == entry["answer"]
+	var mastered: bool = not entry.get("tutorial", false) and WordGroups.record_answer(entry["id"], answer_correct)
 	if answer_correct:
 		score += 1
 	else:
-		var words: Dictionary = mistakes.get_or_add(entry["consonant"], {})
-		words[entry["word"]] = words.get(entry["word"], 0) + 1
+		var missed: Dictionary = mistakes.get_or_add(entry["category"], {})
+		missed[entry["id"]] = missed.get(entry["id"], 0) + 1
 
-	quiz.reveal_answer(letter, entry["answer"], entry["explanation"], mastered)
+	quiz.reveal_answer(choice, entry["answer"], entry["explanation"], mastered)
 	if challenge.is_empty():
 		quiz.show_next("Plávať ďalej")
 	else:

@@ -1,8 +1,9 @@
 extends CanvasLayer
 
-signal answer_selected(letter: String)
+signal answer_selected(choice: String)
 signal continued
 
+const Database = preload("res://word_database.gd")
 const CORRECT_COLOR := Color(0.65, 0.96, 0.77)
 const INCORRECT_COLOR := Color(1.0, 0.79, 0.68)
 const GAP_COLOR := Color(0.55, 0.89, 1.0)
@@ -31,8 +32,7 @@ var options: Dictionary[String, Button] = {}
 func _ready() -> void:
 	next_button.pressed.connect(continued.emit)
 	for button: Button in answers.get_children():
-		options[button.text] = button
-		button.pressed.connect(answer_selected.emit.bind(button.text))
+		button.pressed.connect(func() -> void: answer_selected.emit(button.get_meta("choice")))
 
 		var mark := Label.new()
 		mark.name = "Mark"
@@ -58,17 +58,27 @@ func open_example(context: String, example: String) -> void:
 
 
 func open_question(entry: Dictionary, context: String, step: String, intro: String) -> void:
-	sentence = entry["sentence"]
+	sentence = entry["question"]
+	question.add_theme_font_size_override("normal_font_size", Database.question_size(entry))
 	question_hint = entry["hint"]
 	question_intro = intro
 	answer_feedback = ""
 	context_label.text = context
 	step_label.text = step
 	_set_example_visible(false)
+	instruction.text = "Doplň chýbajúcu časť" if entry.type == "fill_blank" else "Vyber správnu odpoveď"
 	_show_sentence("_", GAP_COLOR, Color(0.12, 0.30, 0.40))
 	_set_feedback("", question_intro)
 
-	for button in options.values():
+	options.clear()
+	var layout := Database.answer_layout(entry.options)
+	for i in entry.options.size():
+		var button := answers.get_child(i) as Button
+		var choice: String = entry.options[i]
+		options[choice] = button
+		button.set_meta("choice", choice)
+		button.text = layout.lines[i]
+		button.add_theme_font_size_override("font_size", layout.size)
 		button.disabled = false
 		button.remove_theme_stylebox_override("disabled")
 		button.remove_theme_color_override("font_disabled_color")
@@ -81,11 +91,11 @@ func open_question(entry: Dictionary, context: String, step: String, intro: Stri
 	next_button.hide()
 	accepts_answer = true
 	show()
-	options["i"].grab_focus()
+	options[entry.options[0]].grab_focus()
 
 
 func _set_example_visible(show_example: bool) -> void:
-	instruction.text = "Pozri si príklad" if show_example else "Doplň písmeno"
+	instruction.text = "Pozri si príklad" if show_example else ""
 	worked_example.visible = show_example
 	question.visible = not show_example
 	answers.visible = not show_example
@@ -105,7 +115,7 @@ func reveal_answer(chosen: String, correct: String, explanation: String, mastere
 
 	var title := "Správne!" if chosen == correct else "Správne je %s." % correct
 	if mastered:
-		title += " Slovo zvládnuté!"
+		title += " Otázka zvládnutá!"
 	answer_feedback = title + "\n" + explanation
 	_set_feedback(title, explanation, CORRECT_COLOR if chosen == correct else INCORRECT_COLOR)
 	hint_button.hide()
@@ -171,7 +181,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.unicode == 0:
 		return
-	var letter := String.chr(event.unicode).to_lower()
+	var letter := String.chr(event.unicode)
+	if not options.has(letter):
+		letter = letter.to_lower() if options.has(letter.to_lower()) else letter.to_upper()
 	if options.has(letter):
 		get_viewport().set_input_as_handled()
 		answer_selected.emit(letter)

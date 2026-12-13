@@ -32,46 +32,26 @@ Ponor nemá časový limit ani povinný počet otázok. Hra priebežne zobrazuje
 
 V **Godote 4.8** importuj projekt cez `project/game/project.godot` a spusti ho klávesom `F5`.
 
-## Offline editor a distribúcia
+## Vlastné otázky
 
-1. Otvor [editor.html](project/editor/editor.html) v prehliadači. Funguje aj bez internetu. Otvor [pôvodných 251 otázok](project/game/selected_words.json), [ukážkovú matematiku](project/editor/matematika.json) alebo vytvor kategóriu.
-2. Pridaj otázku, vyber typ a obtiažnosť, vyplň štyri možnosti, označ správnu a pridaj nápovedu aj vysvetlenie. Náhľad je orientačný. Hra kontroluje rozmery vlastným písmom a používa najviac dva riadky na odpoveď.
-3. Po úpravách klikni na **Exportovať JSON**. Uloženie vo formulári mení iba otvorenú sadu v pamäti prehliadača.
-4. Pre vlastnú distribúciu polož súbor s presným názvom `questions.json` vedľa EXE alebo vedľa rozbalenej aplikácie .app na Macu. Pri posielaní zachovaj oba súbory spolu. Bez vlastného súboru hra používa pribalené vybrané slová.
-5. Na výmenu sady v hre použi **Import / export JSON**. Pred potvrdením skontroluj počet otázok. Import nahradí celú sadu. Skryté a prázdne kategórie sa v nastaveniach neponúkajú. Tutoriál zostáva pevný.
+[Editor](project/editor/editor.html) stačí otvoriť v prehliadači. Funguje aj bez internetu. Môžeš začať s prázdnou sadou alebo si cez **Otvoriť JSON** načítať [vybrané slová](project/game/selected_words.json) či [ukážku z matematiky](project/editor/matematika.json).
 
-Import sa ukladá do `user://word_database.json`. Pri distribúcii s vlastným súborom je import oddelený podľa odtlačku SHA-256 daného súboru. Ručný import má pri ďalšom spustení prednosť v rámci rovnakej sady. Pôvodný súbor zostáva zachovaný. Pri ďalšom importe vznikne záloha .bak. Ak načítanie zlyhá, hra skúsi zálohu a následne predvolenú sadu.
+Pri doplňovačke označ vynechanú časť jedným podčiarkovníkom, napríklad `Chcem b_ť kapitánom lode.` Pri klasickej otázke napíš celé zadanie. V oboch prípadoch zadaj štyri rôzne odpovede, označ správnu a dopíš nápovedu aj vysvetlenie. Na každú odpoveď sú v hre dva riadky. Náhľad v editore sa môže mierne líšiť, preto hra pri importe ešte raz skontroluje, či sa text zmestí.
+
+Pred zatvorením editora klikni na **Exportovať JSON**. Tlačidlo **Uložiť otázku** uloží zmeny len do otvorenej sady v prehliadači.
+
+### Ako poslať hru žiakom
+
+Na precvičovanie pôvodných 251 slov stačí žiakom poslať samotnú hru. Ak má trieda precvičovať inú sadu, prilož k hre súbor `questions.json`. Na Windowse patrí do rovnakého priečinka ako `.exe`, na Macu vedľa rozbalenej aplikácie `.app`. Hra si otázky načíta pri spustení.
+
+Sadu môžeš vymeniť aj priamo v menu cez **Import / export JSON**. Hra si importovanú sadu zapamätá aj po vypnutí. Táto zmena platí len na danom počítači. Prázdne a skryté kategórie sa v nastaveniach nezobrazia. Tutoriál má vždy vlastnú otázku.
 
 ### Formát JSON
 
-Editor aj hra čítajú aj starý slovník a verziu 1. Exportujú verziu 2. Limit je 5 MB, 100 kategórií a spolu 10 000 otázok. Každá otázka má jedinečné ID v rámci celej sady. Typ `fill_blank` vyžaduje práve jednu medzeru označenú znakom `_`. Pri `multiple_choice` sa znak `_` nepoužíva. Správna odpoveď musí zodpovedať jednej zo štyroch rôznych textových možností.
+Štruktúru JSON vidno v [ukážke s tromi otázkami](project/editor/matematika.json). Doplňovačky majú typ `fill_blank`, ostatné otázky `multiple_choice`. Každá otázka má v rámci sady jedinečné ID. Hodnota `answer` sa musí presne zhodovať s jednou z možností v `options`.
 
-```json
-{
-  "version": 2,
-  "categories": [{
-    "id": "math", "name": "Násobilka", "enabled": true,
-    "questions": [{
-      "id": "m1", "type": "multiple_choice", "difficulty": "easy",
-      "question": "Koľko je 7 × 8?", "options": ["48", "54", "56", "64"],
-      "answer": "56", "hint": "Zdvojnásob 7 × 4.", "explanation": "28 + 28 = 56."
-    }]
-  }]
-}
-```
+Hra aj editor načítajú pôvodný slovník aj verziu 1. Pri exporte už používajú verziu 2. Súbor môže mať najviac 5 MB, 100 kategórií a spolu 10 000 otázok.
 
-### Exporty a kontrola
+## Export hry
 
-V priečinku `project/game` použi exporty Godotu 4.8 s názvami `Windows Desktop` a `macOS`. Pre macOS exportuj do ZIP, aby zostali zachované oprávnenia. Aplikácia nemá notarizáciu Apple. Pred distribúciou ju otestuj na Macu.
-
-Test `tools/test_word_database.gd` zapisuje do testovacieho profilu. Spúšťaj ho výhradne s novým izolovaným adresárom APPDATA. V PowerShelli s dostupným príkazom godot môžeš použiť tento postup.
-
-```powershell
-$original = $env:APPDATA
-try {
-    $env:APPDATA = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
-    godot --headless --script res://tools/test_word_database.gd -- "test-root=$env:APPDATA" (Resolve-Path ../editor/matematika.json).Path
-} finally {
-    $env:APPDATA = $original
-}
-```
+V Godote sú pripravené exporty `Windows Desktop` a `macOS`. Ak hru pre Mac exportuješ z Windowsu, vyber formát ZIP, aby sa zachovali práva na spustenie.

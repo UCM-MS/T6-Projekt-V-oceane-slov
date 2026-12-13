@@ -24,7 +24,8 @@ func _ready() -> void:
 
 	var creature_bounds := Rect2(48.0, 108.0, map_end.x - 96.0, map_end.y - 108.0)
 	var section_count := ceili(creature_bounds.size.x / 960.0)
-	_start_encounters(creature_bounds, section_count, map.floor_profile, map.swim_floor_profile)
+	if not _start_encounters(creature_bounds, section_count, map.floor_profile, map.swim_floor_profile):
+		return
 	for creature in creatures:
 		if creature is Crab:
 			creature.swim_bounds = map.crab_walk_bounds(creature.swim_bounds)

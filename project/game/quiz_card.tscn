@@ -146,7 +146,7 @@ offset_left = 24.0
 offset_top = 40.0
 offset_right = -24.0
 offset_bottom = 69.0
-text = "Doplň písmeno"
+text = "Vyber odpoveď"
 
 [node name="WorkedExample" type="RichTextLabel" parent="Shade/Card"]
 unique_name_in_owner = true
@@ -186,33 +186,29 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="AnswerI" type="Button" parent="Shade/Card/Answers"]
+[node name="Answer1" type="Button" parent="Shade/Card/Answers"]
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
-text = "i"
 
-[node name="AnswerILong" type="Button" parent="Shade/Card/Answers"]
+[node name="Answer2" type="Button" parent="Shade/Card/Answers"]
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
-text = "í"
 
-[node name="AnswerY" type="Button" parent="Shade/Card/Answers"]
+[node name="Answer3" type="Button" parent="Shade/Card/Answers"]
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
-text = "y"
 
-[node name="AnswerYLong" type="Button" parent="Shade/Card/Answers"]
+[node name="Answer4" type="Button" parent="Shade/Card/Answers"]
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
-text = "ý"
 
 [node name="Feedback" type="RichTextLabel" parent="Shade/Card"]
 unique_name_in_owner = true

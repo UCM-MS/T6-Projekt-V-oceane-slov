@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "id": "math",
+      "name": "Násobilka",
+      "enabled": true,
+      "questions": [
+        {
+          "id": "m1",
+          "type": "multiple_choice",
+          "difficulty": "easy",
+          "question": "Koľko je 7 × 8?",
+          "options": [
+            "48",
+            "54",
+            "56",
+            "64"
+          ],
+          "answer": "56",
+          "hint": "Vypočítaj 7 × 4 a výsledok zdvojnásob.",
+          "explanation": "7 × 4 = 28, teda 7 × 8 = 56."
+        },
+        {
+          "id": "m2",
+          "type": "fill_blank",
+          "difficulty": "medium",
+          "question": "6 × _ = 72",
+          "options": [
+            "12",
+            "14",
+            "16",
+            "18"
+          ],
+          "answer": "12",
+          "hint": "Vydeľ 72 číslom 6.",
+          "explanation": "6 × 12 = 72."
+        },
+        {
+          "id": "m3",
+          "type": "multiple_choice",
+          "difficulty": "hard",
+          "question": "V troch debnách je po 9 perál. Koľko ich zostane, ak 8 rozdáme?",
+          "options": [
+            "17 perál",
+            "18 perál",
+            "20 perál",
+            "19 perál"
+          ],
+          "answer": "19 perál",
+          "hint": "Najprv spočítaj všetky perly.",
+          "explanation": "3 × 9 = 27. Po rozdaní zostane 27 − 8 = 19 perál."
+        }
+      ]
+    }
+  ]
+}

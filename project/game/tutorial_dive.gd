@@ -6,9 +6,12 @@ const WATER_SURFACE_Y := 88.0
 const FISH_BOUNDS := Rect2(580.0, 185.0, 210.0, 140.0)
 const WORKED_EXAMPLE := "Chcem [b]byť[/b] kapitánom.\n[font_size=21]Byť s y použijeme, keď hovoríme, kým niekto je.[/font_size]\n\nBudeme [b]biť[/b] do bubna.\n[font_size=21]Biť s i znamená udierať.[/font_size]"
 const PRACTICE_QUESTION := {
-	"word": "byť",
-	"consonant": "b",
-	"sentence": "Môžem b_ť tvojím kamarátom?",
+	"id": "tutorial",
+	"tutorial": true,
+	"type": "fill_blank",
+	"options": ["i", "í", "y", "ý"],
+	"category": "tutorial",
+	"question": "Môžem b_ť tvojím kamarátom?",
 	"answer": "y",
 	"hint": "Chceš, aby ste boli kamaráti.",
 	"explanation": "Byť s y použijeme, keď hovoríme, kým niekto je.",
@@ -62,8 +65,11 @@ func _finish_encounter(creature: Fish) -> void:
 	creature.queue_free()
 	instruction.text = "Tutoriál splnený!"
 	start_dive.show()
+	if WordGroups.load_questions().is_empty():
+		start_dive.text = "Späť do menu"
 	start_dive.grab_focus()
 
 
 func _on_start_dive_pressed() -> void:
-	get_tree().change_scene_to_file("res://large_dive.tscn")
+	var next := "res://start.tscn" if WordGroups.load_questions().is_empty() else "res://large_dive.tscn"
+	get_tree().change_scene_to_file(next)

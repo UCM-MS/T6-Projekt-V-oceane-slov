@@ -260,11 +260,11 @@ func _animate_bite(creature: Fish) -> void:
 	bite.tween_property(creature, "scale", creature.scale * 0.12, 0.2)
 	bite.chain().tween_callback(func() -> void:
 		creature.hide()
+		var scraps := PaperScraps.new()
+		scraps.position = mouth
+		add_child(scraps)
+		scraps.tear(creature.sprite)
 		if creature.get_script() == Fish:
-			var scraps := PaperScraps.new()
-			scraps.position = mouth
-			add_child(scraps)
-			scraps.tear(creature.sprite)
 			chomp.stream = CHOMP_SOUNDS.pick_random()
 			chomp.play()
 	)

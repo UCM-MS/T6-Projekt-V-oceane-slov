@@ -1,18 +1,26 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://quest_site.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/Paper_Pickup.png" id="2"]
+[ext_resource type="Script" path="res://chest.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/Chest_Closed.png" id="2"]
+[ext_resource type="ShaderMaterial" path="res://chest_gold.tres" id="gold"]
+[ext_resource type="Texture2D" path="res://sprites/Pearl.png" id="pearl"]
 
 [node name="Chest" type="Node2D"]
 script = ExtResource("1")
-collect_on_open = true
+pulse_scale = 1.3
 
 [node name="Art" type="Sprite2D" parent="."]
+material = ExtResource("gold")
 texture_filter = 4
-position = Vector2(0, 4)
+position = Vector2(0, 5)
 scale = Vector2(0.3, 0.3)
 texture = ExtResource("2")
-offset = Vector2(0, -101)
+offset = Vector2(0, -145)
+
+[node name="Pearl" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -32)
+texture = ExtResource("pearl")
 
 [node name="Interact" type="Marker2D" parent="."]
 position = Vector2(0, -26)

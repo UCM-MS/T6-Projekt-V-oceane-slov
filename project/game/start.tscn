@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://sprites/WhTipReef_Swim_1.png" id="shark_preview"]
+[ext_resource type="Script" path="res://menu/shop.gd" id="shop"]
 [ext_resource type="Script" path="res://menu/bubbles.gd" id="bubbles"]
 [ext_resource type="Script" path="res://menu/settings_sheet.gd" id="sheet"]
 [ext_resource type="Script" path="res://menu/hover_button.gd" id="hover"]
@@ -22,7 +22,7 @@
 [ext_resource type="Texture2D" path="res://menu/sound.svg" id="sound"]
 [ext_resource type="Texture2D" path="res://sprites/Chest_Closed.png" id="chest"]
 [ext_resource type="Texture2D" path="res://sprites/Pearl.png" id="pearl"]
-[ext_resource type="Shader" path="res://menu/cutout.gdshader" id="cutout"]
+[ext_resource type="ShaderMaterial" path="res://chest_gold.tres" id="gold"]
 
 [sub_resource type="Gradient" id="WaterColors"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -33,11 +33,6 @@ gradient = SubResource("WaterColors")
 width = 960
 height = 540
 fill_to = Vector2(0, 1)
-
-[sub_resource type="ShaderMaterial" id="ChestGold"]
-shader = ExtResource("cutout")
-shader_parameter/gold = true
-shader_parameter/edge = 1.5
 
 [sub_resource type="StyleBoxFlat" id="PearlBackground"]
 bg_color = Color(0.07, 0.21, 0.29, 1)
@@ -189,12 +184,13 @@ icon_alignment = 0
 
 [node name="Pearls" type="PanelContainer" parent="Branding"]
 unique_name_in_owner = true
-offset_left = 807.0
+grow_horizontal = 0
+offset_left = 795.0
 offset_top = 24.0
 offset_right = 874.0
 offset_bottom = 65.0
 theme_override_styles/panel = SubResource("PearlBackground")
-tooltip_text = "Perly z posledného ponoru"
+tooltip_text = "Tvoje perly"
 
 [node name="Row" type="HBoxContainer" parent="Branding/Pearls"]
 layout_mode = 2
@@ -237,7 +233,7 @@ text = "Obchod"
 alignment = 2
 
 [node name="Chest" type="TextureRect" parent="Branding/Shop"]
-material = SubResource("ChestGold")
+material = ExtResource("gold")
 offset_left = -50.0
 offset_top = -49.0
 offset_right = 90.0
@@ -248,11 +244,12 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="ShopSheet" type="PanelContainer" parent="."]
+script = ExtResource("shop")
 visible = false
-offset_left = 222.0
-offset_top = 83.0
-offset_right = 738.0
-offset_bottom = 457.0
+offset_left = 170.0
+offset_top = 46.0
+offset_right = 790.0
+offset_bottom = 494.0
 
 [node name="Margin" type="MarginContainer" parent="ShopSheet"]
 theme_override_constants/margin_left = 44
@@ -268,27 +265,30 @@ text = "Obchod"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 28
 
-[node name="Preview" type="TextureRect" parent="ShopSheet/Margin/Content"]
-size_flags_vertical = 3
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("shark_preview")
-
-[node name="Caption" type="Label" parent="ShopSheet/Margin/Content"]
-horizontal_alignment = 1
-text = "Tvoj žralok"
-theme_override_font_sizes/font_size = 21
+[node name="Skins" type="GridContainer" parent="ShopSheet/Margin/Content"]
+unique_name_in_owner = true
+columns = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 14
 
 [node name="Info" type="Label" parent="ShopSheet/Margin/Content"]
+unique_name_in_owner = true
 horizontal_alignment = 1
-text = "Ďalšie vzhľady zatiaľ nie sú dostupné."
 
-[node name="ShopBack" type="Button" parent="ShopSheet/Margin/Content"]
+[node name="Actions" type="HBoxContainer" parent="ShopSheet/Margin/Content"]
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ShopBack" type="Button" parent="ShopSheet/Margin/Content/Actions"]
 unique_name_in_owner = true
 script = ExtResource("hover")
-custom_minimum_size = Vector2(218, 42)
-size_flags_horizontal = 4
+custom_minimum_size = Vector2(192, 42)
 text = "Späť do menu"
+
+[node name="Equip" type="Button" parent="ShopSheet/Margin/Content/Actions"]
+unique_name_in_owner = true
+script = ExtResource("hover")
+custom_minimum_size = Vector2(256, 42)
 
 [node name="Settings" type="PanelContainer" parent="."]
 script = ExtResource("sheet")

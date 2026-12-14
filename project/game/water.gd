@@ -4,6 +4,7 @@ const Paper = preload("res://menu/paper.gd")
 const WordGroups = preload("res://word_groups.gd")
 const QuizCard = preload("res://quiz_card.gd")
 const START_SCENE := preload("res://start.tscn")
+const PaperScraps = preload("res://paper_scraps.gd")
 const Fish = preload("res://quiz_fish.gd")
 const Crab = preload("res://quiz_crab.gd")
 const Jellyfish = preload("res://quiz_jellyfish.gd")
@@ -260,6 +261,10 @@ func _animate_bite(creature: Fish) -> void:
 	bite.chain().tween_callback(func() -> void:
 		creature.hide()
 		if creature.get_script() == Fish:
+			var scraps := PaperScraps.new()
+			scraps.position = mouth
+			add_child(scraps)
+			scraps.tear(creature.sprite)
 			chomp.stream = CHOMP_SOUNDS.pick_random()
 			chomp.play()
 	)

@@ -13,6 +13,8 @@ const CURSOR_DRAG_DISTANCE := 8.0
 
 var swim_bounds := DiveGeometry.SWIM_BOUNDS
 var airborne := false
+var recoil := Vector2.ZERO
+var bump_cooldown := 0.0
 var entry_time := 0.0
 var entry_duration := 0.0
 var cursor_position := Vector2.ZERO
@@ -41,7 +43,17 @@ func _ready() -> void:
 	swim_sprite.scale = Vector2.ONE * 102.0 / frames.get_frame_texture(&"swim", 0).get_width()
 
 
+func bump(direction: Vector2) -> void:
+	if airborne or not is_physics_processing() or bump_cooldown > 0.0:
+		return
+	cancel_mouse_swim()
+	velocity = Vector2.ZERO
+	recoil = direction.normalized() * 360.0
+	bump_cooldown = 1.1
+
+
 func _physics_process(delta: float) -> void:
+	bump_cooldown = maxf(0.0, bump_cooldown - delta)
 	var previous_position := position
 	if airborne:
 		_move_in_air(delta)
@@ -58,6 +70,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _move_in_water(delta: float) -> void:
+	if not recoil.is_zero_approx():
+		# Use the same terrain collisions and surface limits as normal swimming.
+		var target := (position + recoil * delta).clamp(swim_bounds.position, swim_bounds.end)
+		move_and_collide(target - position)
+		recoil = recoil.move_toward(Vector2.ZERO, 960.0 * delta)
+		return
 	var direction := Input.get_vector("swim_left", "swim_right", "swim_up", "swim_down")
 	if direction != Vector2.ZERO:
 		cancel_mouse_swim()
@@ -164,6 +182,7 @@ func _set_swim_target(screen_position: Vector2) -> void:
 
 
 func pause_swimming() -> void:
+	recoil = Vector2.ZERO
 	cancel_mouse_swim()
 	set_physics_process(false)
 	swim_sprite.pause()

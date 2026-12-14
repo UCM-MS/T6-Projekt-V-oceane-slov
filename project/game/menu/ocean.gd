@@ -24,7 +24,7 @@ var crab: Sprite2D
 
 func _ready() -> void:
 	cutout_material.shader = CUTOUT
-	$Bubbles.setup($Seabed, 0.0)
+	$Bubbles.setup($Seabed.floor_height, 0.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	for i in 10:

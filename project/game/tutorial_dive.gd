@@ -29,7 +29,7 @@ func _ready() -> void:
 	_style_tutorial()
 	var bed := $World/Seabed
 	DiveGeometry.add_terrain_collision($World/Terrain, bed.transform * bed.seabed)
-	$Bubbles.setup(bed, WATER_SURFACE_Y)
+	$Bubbles.setup(bed.floor_height, WATER_SURFACE_Y)
 
 	var fish := FISH_SCENE.instantiate() as Fish
 	fish.position = FISH_BOUNDS.get_center()

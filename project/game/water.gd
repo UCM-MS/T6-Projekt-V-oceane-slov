@@ -204,7 +204,7 @@ func _record_challenge_answer() -> void:
 	challenge["result"] = result
 	var action := "Plávať ďalej"
 	if result.get("completed", false):
-		action = "Zobraziť výsledok"
+		action = "Otvoriť truhlu"
 	elif result["retry"]:
 		action = "Skúsiť znova"
 	quiz.show_next(action, result["message"])
@@ -314,6 +314,9 @@ func _continue_swimming() -> void:
 			_restart_challenge()
 			return
 		if challenge["result"].get("completed", false):
+			resolving_answer = true
+			_close_quiz()
+			await challenge.result.open.call()
 			_show_dive_summary()
 			return
 		challenge = {}

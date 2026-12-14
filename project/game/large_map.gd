@@ -18,7 +18,7 @@ const DEEP_TILES: Array[PackedScene] = [
 	preload("res://map_tiles/basin.tscn"),
 	preload("res://map_tiles/ridge.tscn"),
 ]
-## Every transition has a wreck and an open seabed chest spot.
+## Every transition has a wreck spot.
 const TRANSITIONS: Array[PackedScene] = [
 	GENTLE_DESCENT,
 	preload("res://map_tiles/steep_slope.tscn"),
@@ -32,7 +32,6 @@ const CRAB_CAP_MARGIN := 65.0
 ## Spawn markers are Marker2D children of tile scenes, put in one of these groups.
 const SPAWN_WRECK := &"spawn_wreck"
 const SPAWN_CHEST := &"spawn_chest"
-const SPAWN_CHEST_ALT := &"spawn_chest_alt"
 ## The wreck should not lie right where the shark starts.
 const MIN_WRECK_X := 3.0 * CELL_SIZE
 ## The chest should be a real swim away from the wreck.
@@ -53,7 +52,7 @@ var crab_blocked_spans: Array[Vector2] = []
 var show_tile_boundaries := false
 var tile_bounds: Array[Rect2] = []
 ## Every spawn spot of the generated map, per group: {"position": Vector2, "flip": bool}.
-var spawn_points := {SPAWN_WRECK: [], SPAWN_CHEST: [], SPAWN_CHEST_ALT: []}
+var spawn_points := {SPAWN_WRECK: [], SPAWN_CHEST: []}
 var quest_random: RandomNumberGenerator
 
 @onready var grid: Node2D = $Grid
@@ -84,7 +83,9 @@ func generate(map_seed: int) -> void:
 		var cave_column := -1
 		var cave_length := 0
 		if stretch in cave_stretches:
-			cave_length = random.randi_range(MIN_CAVE_COLUMNS, stretch_size)
+			# A lone cave needs two tunnel markers for quest retries.
+			var minimum := 4 if cave_stretches.size() == 1 else MIN_CAVE_COLUMNS
+			cave_length = random.randi_range(minimum, stretch_size)
 			cave_column = random.randi_range(column, stretch_end - cave_length)
 		var previous: PackedScene
 		while column < stretch_end:
@@ -127,8 +128,7 @@ func pick_quest_spots(previous_wreck := Vector2.INF, previous_chest := Vector2.I
 		return spot["position"] != previous_wreck and spot["position"].x >= MIN_WRECK_X
 	)
 	var wreck: Dictionary = wrecks[quest_random.randi_range(0, wrecks.size() - 1)]
-	var all_chests: Array = spawn_points[SPAWN_CHEST] + spawn_points[SPAWN_CHEST_ALT]
-	var chests := all_chests.filter(func(spot: Dictionary) -> bool:
+	var chests: Array = spawn_points[SPAWN_CHEST].filter(func(spot: Dictionary) -> bool:
 		return spot["position"] != previous_chest
 	)
 	var far_chests := chests.filter(func(spot: Dictionary) -> bool:
@@ -217,7 +217,7 @@ func _append_cave(cell: Vector2i, length: int, plateau: Array[PackedScene],
 		random: RandomNumberGenerator) -> void:
 	var cave := Cave.new()
 	var floor_start := maxi(0, floor_profile.size() - 1)
-	var closed_end := random.randi_range(0, 3)
+	var closed_end := random.randi_range(0, 1 if length == 2 else 3)
 	var cover_tiles := plateau.duplicate()
 	cover_tiles.append(KELP_BED)
 	var branch_column := -1

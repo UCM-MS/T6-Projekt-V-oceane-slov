@@ -6,7 +6,7 @@ const WordGroups = preload("res://word_groups.gd")
 const GameSettings = preload("res://game_settings.gd")
 const WordDatabase = preload("res://word_database.gd")
 
-var last_pearls := 0
+const Collection = preload("res://shark_collection.gd")
 var summary_correct := 0
 var summary_answered := -1
 var summary_mistakes: Dictionary[String, Dictionary] = {}
@@ -32,11 +32,10 @@ func _ready() -> void:
 	Paper.style_button(%Shop, Paper.GOLD, 21)
 	for state in ["normal", "hover", "pressed"]:
 		%Shop.get_theme_stylebox(state).content_margin_right = 14
-	Paper.style_panel($ShopSheet)
-	Paper.style_button(%ShopBack, Paper.GOLD, 18)
+	$ShopSheet.balance_changed.connect(_refresh_balance)
 	%Shop.pressed.connect(_toggle_shop.bind(true))
 	%ShopBack.pressed.connect(_toggle_shop.bind(false))
-	%Count.text = str(last_pearls)
+	_refresh_balance()
 	%Sound.pressed.connect(_toggle_sound)
 	$Menu/QuitButton.pressed.connect(get_tree().quit)
 	_update_sound_icon()
@@ -70,12 +69,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _refresh_balance() -> void:
+	%Count.text = str(Collection.pearls)
+
+
 func _toggle_shop(open: bool) -> void:
 	$ShopSheet.visible = open
 	$Menu.visible = not open
 	%Shop.visible = not open
 	if open:
-		%ShopBack.grab_focus()
+		$ShopSheet.select_skin(Collection.selected)
 	else:
 		%Shop.grab_focus()
 
@@ -156,8 +159,9 @@ func set_dive_summary(correct: int, answered: int, mistakes: Dictionary[String, 
 
 
 func set_expedition_result(pearls: int, bonus_points: int, last_answer_feedback: String) -> void:
-	last_pearls = pearls
 	summary_reward = "Odmena · Perly %d · Bonusové body +%d" % [pearls, bonus_points]
+	if pearls == 0:
+		summary_reward = "Perlu sa nepodarilo uložiť."
 	summary_feedback = last_answer_feedback
 
 

@@ -1,5 +1,6 @@
 extends "res://water.gd"
 
+const Collection = preload("res://shark_collection.gd")
 const DiveGeometry = preload("res://dive_geometry.gd")
 const LargeMap = preload("res://large_map.gd")
 const GameSettings = preload("res://game_settings.gd")
@@ -67,7 +68,11 @@ func _on_challenge_finished(passed: bool) -> Dictionary:
 		quest.place_sites(spots["wreck"], spots["chest"])
 	if passed and opening_chest:
 		bonus_points += TreasureQuest.REWARD_POINTS
-		pearls += 1
+		if Collection.earn_pearl() == OK:
+			pearls += 1
+		else:
+			result["message"] = "Perlu sa nepodarilo uložiť."
+		result["open"] = Callable(quest.chest, "open")
 		result["completed"] = true
 	_update_objective()
 	return result

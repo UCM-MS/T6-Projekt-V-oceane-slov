@@ -19,7 +19,7 @@ const CHALLENGES := {
 		"count": 3,
 		"needed": 2,
 		"intro": "Odpovedz správne aspoň dvakrát a zistíš, kde je truhla.",
-		"success": "Denník je prečítaný. Na minimape nájdi truhlu.",
+		"success": "Denník je prečítaný. Hľadaj truhlu v jaskyni.",
 		"failure": "Zápisy sa nedajú prečítať. Máš ešte jeden pokus.",
 	},
 	Stage.FIND_CHEST: {
@@ -27,7 +27,7 @@ const CHALLENGES := {
 		"count": 3,
 		"needed": 3,
 		"intro": "Truhlu otvoríš troma správnymi odpoveďami.",
-		"success": "Truhla je otvorená.",
+		"success": "Zámok povolil!",
 		"failure": "Zámok nepovolil. Máš ešte jeden pokus.",
 	},
 }
@@ -89,7 +89,6 @@ func finish(passed: bool) -> Dictionary:
 		chest.show()
 		stage = Stage.FIND_CHEST
 	else:
-		chest.set_open(true)
 		stage = Stage.DONE
 	_update_highlight()
 	return {"message": challenge["success"], "retry": false}
@@ -100,7 +99,7 @@ func objective_text() -> String:
 		Stage.FIND_WRECK:
 			return "Výprava: nájdi potopený vrak (hnedá značka na minimape)."
 		Stage.FIND_CHEST:
-			return "Výprava: nájdi truhlu (zlatá značka na minimape)."
+			return "Výprava: nájdi truhlu v jaskyni (zlatá značka na minimape)."
 	return "Výprava splnená! Poklad je tvoj."
 
 

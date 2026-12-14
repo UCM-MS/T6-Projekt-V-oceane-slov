@@ -6,8 +6,7 @@ const ANGEL := [preload("res://sprites/Angelfish_1.png"), preload("res://sprites
 const JELLY := [preload("res://sprites/Jellyfish_1.png"), preload("res://sprites/Jellyfish_2.png")]
 const CRAB := [preload("res://sprites/FiddlerCrab_1.png"), preload("res://sprites/FiddlerCrab_2.png")]
 const HERRING := [preload("res://sprites/Herring_1.png"), preload("res://sprites/Herring_2.png")]
-const SHARK := [preload("res://sprites/WhTipReef_Swim_1.png"),
-	preload("res://sprites/WhTipReef_Swim_2.png"), preload("res://sprites/WhTipReef_Swim_3.png")]
+const Collection = preload("res://shark_collection.gd")
 const SHARK_LAP_SECONDS := 14.0
 const SHARK_NEAR_WIDTH := 300.0
 const SHARK_FAR_WIDTH := 226.0
@@ -42,7 +41,7 @@ func _ready() -> void:
 	jelly = _cutout(JELLY[0], 69)
 	angel = _cutout(ANGEL[0], 106)
 	crab = _cutout(CRAB[0], 106)
-	shark = _cutout(SHARK[0], SHARK_NEAR_WIDTH)
+	shark = _cutout(Collection.SKINS[Collection.selected].frames[0], SHARK_NEAR_WIDTH)
 	_process(0.0)
 
 
@@ -89,7 +88,8 @@ func _circle_shark() -> void:
 	var side := sin(phase)
 	var depth := cos(phase)
 	shark.position = Vector2(716 + 96 * side, 224 + 41 * depth)
-	shark.texture = SHARK[int(elapsed * 3.0) % SHARK.size()]
+	var frames: Array = Collection.SKINS[Collection.selected].frames
+	shark.texture = frames[int(elapsed * 3.0) % frames.size()]
 
 	# Foreshorten the paper cutout as it turns, keeping the dorsal fin upright.
 	var width := lerpf(SHARK_FAR_WIDTH, SHARK_NEAR_WIDTH, (depth + 1.0) * 0.5)

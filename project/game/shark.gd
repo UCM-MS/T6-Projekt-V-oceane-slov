@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Collection = preload("res://shark_collection.gd")
 const SWIM_SPEED := 240.0
 const SWIM_ACCELERATION := 800.0
 const DiveGeometry = preload("res://dive_geometry.gd")
@@ -27,6 +28,17 @@ var last_direction := Vector2.RIGHT
 @onready var visual: Node2D = $Visual
 @onready var mouth: Marker2D = $Visual/Mouth
 @onready var swim_sprite: AnimatedSprite2D = $Visual/Sprite
+
+
+func _ready() -> void:
+	var frames := SpriteFrames.new()
+	frames.add_animation(&"swim")
+	frames.set_animation_speed(&"swim", 6.0)
+	for texture: Texture2D in Collection.SKINS[Collection.selected].frames:
+		frames.add_frame(&"swim", texture)
+	swim_sprite.sprite_frames = frames
+	swim_sprite.animation = &"swim"
+	swim_sprite.scale = Vector2.ONE * 102.0 / frames.get_frame_texture(&"swim", 0).get_width()
 
 
 func _physics_process(delta: float) -> void:

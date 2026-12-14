@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://menu/bubbles.gd" id="bubbles"]
+[ext_resource type="Script" path="res://menu/hover_button.gd" id="hover"]
 [ext_resource type="PackedScene" path="res://dive.tscn" id="1"]
 [ext_resource type="Script" path="res://tutorial_dive.gd" id="2"]
+
+[ext_resource type="Script" path="res://menu/seabed.gd" id="floor"]
 
 [node name="TutorialDive" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -11,7 +15,6 @@ text = "Plávaj klávesmi WASD, šípkami alebo kliknutím do vody."
 
 [node name="Instruction" type="Label" parent="HUD/TopPanel/Margin/Row/Guidance" index="1"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
 text = "Doplávaj k rybe a doplň písmeno do vety."
 autowrap_mode = 3
 
@@ -31,6 +34,7 @@ limit_right = 960
 limit_bottom = 540
 
 [node name="StartDive" type="Button" parent="Navigation" index="1"]
+script = ExtResource("hover")
 visible = false
 anchor_left = 1.0
 anchor_top = 1.0
@@ -41,5 +45,20 @@ offset_top = -52.0
 offset_right = -16.0
 offset_bottom = -12.0
 text = "Vstúpiť do vody"
+
+[node name="Bubbles" type="Node2D" parent="."]
+script = ExtResource("bubbles")
+
+[node name="Terrain" type="StaticBody2D" parent="World"]
+
+[node name="Seabed" type="Node2D" parent="World"]
+position = Vector2(-120, 194)
+scale = Vector2(0.59, 0.72)
+script = ExtResource("floor")
+
+[node name="Ground" type="Node2D" parent="World/Seabed"]
+[node name="Tiles" type="Node2D" parent="World/Seabed"]
+[node name="Outlines" type="Node2D" parent="World/Seabed"]
+[node name="Grid" type="Node2D" parent="World/Seabed"]
 
 [connection signal="pressed" from="Navigation/StartDive" to="." method="_on_start_dive_pressed"]

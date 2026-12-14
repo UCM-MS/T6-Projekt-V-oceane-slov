@@ -7,7 +7,7 @@ const TreasureQuest = preload("res://treasure_quest.gd")
 const WORLD_WIDTH := 2400.0
 const ARROW_MARGIN := 6.0
 const BACKGROUND := Color(0.04, 0.17, 0.24, 0.85)
-const ROCK := Color(0.4, 0.46, 0.45)
+const ROCK := Color("cca675")
 const CAVE := Color(0.08, 0.11, 0.13)
 const SURFACE := Color(0.59, 0.87, 0.88, 0.8)
 const SHARK := Color(0.6, 0.9, 1.0)
@@ -64,8 +64,9 @@ func _draw() -> void:
 			_draw_goal(area, player, to_minimap * quest.chest.global_position, CHEST,
 					quest.stage == TreasureQuest.Stage.FIND_CHEST)
 
-	draw_circle(player, 3.0, SHARK)
-	draw_rect(area.grow(-0.5), Color(SURFACE, 0.6), false, 1.0)
+	draw_circle(player, 6.0, CAVE)
+	draw_circle(player, 4.0, SHARK)
+	draw_rect(area.grow(-0.5), Color("fff6d8"), false, 4.0)
 
 
 func _draw_goal(area: Rect2, player: Vector2, point: Vector2, color: Color, active: bool) -> void:

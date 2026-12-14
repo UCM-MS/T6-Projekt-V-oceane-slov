@@ -4,7 +4,7 @@ const DiveGeometry = preload("res://dive_geometry.gd")
 const LEVEL_SIZE := Vector2(960.0, 540.0)
 const WATER_SURFACE_Y := 88.0
 const FISH_BOUNDS := Rect2(580.0, 185.0, 210.0, 140.0)
-const WORKED_EXAMPLE := "Chcem [b]byť[/b] kapitánom.\n[font_size=21]Byť s y použijeme, keď hovoríme, kým niekto je.[/font_size]\n\nBudeme [b]biť[/b] do bubna.\n[font_size=21]Biť s i znamená udierať.[/font_size]"
+const WORKED_EXAMPLE := "Chcem [color=#a63e27][b]byť[/b][/color] kapitánom.\n[font_size=21]Byť s y použijeme, keď hovoríme, kým niekto je.[/font_size]\n\nBudeme [color=#087161][b]biť[/b][/color] do bubna.\n[font_size=21]Biť s i znamená udierať.[/font_size]"
 const PRACTICE_QUESTION := {
 	"id": "tutorial",
 	"tutorial": true,
@@ -26,7 +26,10 @@ var example_seen := false
 func _ready() -> void:
 	shark.swim_bounds = Rect2(Vector2(28.0, WATER_SURFACE_Y),
 			Vector2(LEVEL_SIZE.x - 56.0, LEVEL_SIZE.y - WATER_SURFACE_Y - 28.0))
-	question_pool = [PRACTICE_QUESTION]
+	_style_tutorial()
+	var bed := $World/Seabed
+	DiveGeometry.add_terrain_collision($World/Terrain, bed.transform * bed.seabed)
+	$Bubbles.setup(bed, WATER_SURFACE_Y)
 
 	var fish := FISH_SCENE.instantiate() as Fish
 	fish.position = FISH_BOUNDS.get_center()
@@ -41,11 +44,14 @@ func _draw() -> void:
 
 
 func _open_question() -> void:
-	if example_seen:
-		super()
-		return
 	_prepare_quiz()
+	if example_seen:
+		current_question = PRACTICE_QUESTION
+		quiz.open_question(current_question, "Tutoriál", "",
+				"Klikni na správne písmeno alebo ho napíš na klávesnici.")
+		return
 	quiz.open_example("Tutoriál", WORKED_EXAMPLE)
+	quiz.instruction.text = "Ahoj, kamarát!"
 
 
 func _continue_swimming() -> void:
@@ -73,3 +79,20 @@ func _finish_encounter(creature: Fish) -> void:
 func _on_start_dive_pressed() -> void:
 	var next := "res://start.tscn" if WordGroups.load_questions().is_empty() else "res://large_dive.tscn"
 	get_tree().change_scene_to_file(next)
+
+
+func _style_tutorial() -> void:
+	_style_dive()
+	var top := $HUD/TopPanel as PanelContainer
+	top.offset_top = 22
+	top.offset_left = 132
+	top.offset_right = -132
+	for label: Label in instruction.get_parent().get_children():
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	instruction.add_theme_font_size_override("font_size", 19)
+	Paper.style_button(start_dive, Paper.CORAL, 18)
+
+	var card := $Quiz/Shade/Card as Panel
+	card.offset_left = -212
+	card.offset_right = 428
+	Paper.add_portrait(card, Vector2(-133, 271))

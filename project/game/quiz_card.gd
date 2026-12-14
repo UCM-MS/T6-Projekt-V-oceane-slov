@@ -3,6 +3,7 @@ extends CanvasLayer
 signal answer_selected(choice: String)
 signal continued
 
+const Paper = preload("res://menu/paper.gd")
 const Database = preload("res://word_database.gd")
 const CORRECT_COLOR := Color(0.65, 0.96, 0.77)
 const INCORRECT_COLOR := Color(1.0, 0.79, 0.68)
@@ -30,8 +31,20 @@ var options: Dictionary[String, Button] = {}
 
 
 func _ready() -> void:
+	Paper.style_panel($Shade/Card)
+	Paper.style_button(next_button, Paper.GOLD, 18)
+	Paper.style_button(hint_button, Paper.GOLD, 18)
+	var note := StyleBoxFlat.new()
+	note.bg_color = Color("dcf4e9")
+	note.border_color = Color("72bda4")
+	note.set_border_width_all(2)
+	note.set_corner_radius_all(10)
+	note.set_content_margin_all(10)
+	feedback.add_theme_stylebox_override("normal", note)
+	feedback.add_theme_color_override("default_color", Paper.INK)
 	next_button.pressed.connect(continued.emit)
 	for button: Button in answers.get_children():
+		Paper.style_button(button, Paper.CREAM, 36)
 		button.pressed.connect(func() -> void: answer_selected.emit(button.get_meta("choice")))
 
 		var mark := Label.new()
@@ -63,12 +76,11 @@ func open_question(entry: Dictionary, context: String, step: String, intro: Stri
 	question_hint = entry["hint"]
 	question_intro = intro
 	answer_feedback = ""
-	context_label.text = context
+	context_label.text = context if not context.is_empty() else "Precvičovanie"
 	step_label.text = step
 	_set_example_visible(false)
 	instruction.text = "Doplň chýbajúcu časť" if entry.type == "fill_blank" else "Vyber správnu odpoveď"
 	_show_sentence("_", GAP_COLOR, Color(0.12, 0.30, 0.40))
-	_set_feedback("", question_intro)
 
 	options.clear()
 	var layout := Database.answer_layout(entry.options)
@@ -80,8 +92,8 @@ func open_question(entry: Dictionary, context: String, step: String, intro: Stri
 		button.text = layout.lines[i]
 		button.add_theme_font_size_override("font_size", layout.size)
 		button.disabled = false
-		button.remove_theme_stylebox_override("disabled")
-		button.remove_theme_color_override("font_disabled_color")
+		button.add_theme_stylebox_override("disabled", button.get_theme_stylebox("normal"))
+		button.add_theme_color_override("font_disabled_color", Color("696959"))
 		var mark: Label = button.get_node("Mark")
 		mark.text = ""
 
@@ -91,6 +103,7 @@ func open_question(entry: Dictionary, context: String, step: String, intro: Stri
 	next_button.hide()
 	accepts_answer = true
 	show()
+	_set_feedback("", question_intro)
 	options[entry.options[0]].grab_focus()
 
 
@@ -108,6 +121,7 @@ func reveal_answer(chosen: String, correct: String, explanation: String, mastere
 	for letter in options:
 		var button := options[letter]
 		button.disabled = true
+		button.reset_hover()
 		if letter == correct:
 			_mark_answer(button, "✓", CORRECT_COLOR, correct_style)
 		elif letter == chosen:
@@ -117,7 +131,7 @@ func reveal_answer(chosen: String, correct: String, explanation: String, mastere
 	if mastered:
 		title += " Otázka zvládnutá!"
 	answer_feedback = title + "\n" + explanation
-	_set_feedback(title, explanation, CORRECT_COLOR if chosen == correct else INCORRECT_COLOR)
+	_set_feedback(title, explanation, Color("086346") if chosen == correct else Color("a33723"))
 	hint_button.hide()
 
 
@@ -127,6 +141,7 @@ func show_next(action: String, message := "") -> void:
 		feedback.push_bold()
 		feedback.add_text(message)
 		feedback.pop()
+		_fit_feedback()
 	next_button.text = action
 	next_button.show()
 	next_button.grab_focus()
@@ -155,7 +170,8 @@ func _mark_answer(button: Button, symbol: String, color: Color, style: StyleBox)
 	mark.add_theme_color_override("font_color", color)
 
 
-func _set_feedback(title: String, message: String, color := GAP_COLOR) -> void:
+func _set_feedback(title: String, message: String, color := Color("125775")) -> void:
+	feedback.visible = not title.is_empty() or not message.is_empty()
 	feedback.clear()
 	if not title.is_empty():
 		feedback.push_bold()
@@ -165,6 +181,21 @@ func _set_feedback(title: String, message: String, color := GAP_COLOR) -> void:
 		feedback.pop()
 		feedback.add_text("\n")
 	feedback.add_text(message)
+	_fit_feedback()
+
+
+func _fit_feedback() -> void:
+	# Leave more space for the explanation below short questions.
+	answers.position.y = clampf(question.position.y + question.get_content_height() + 14, 142, 180)
+	feedback.offset_top = answers.position.y + answers.size.y + 12
+	if not feedback.visible:
+		return
+	var padding := feedback.get_theme_stylebox("normal").get_minimum_size().y
+	for font_size in [18, 17, 16]:
+		feedback.add_theme_font_size_override("normal_font_size", font_size)
+		feedback.add_theme_font_size_override("bold_font_size", font_size)
+		if feedback.get_content_height() + padding <= feedback.size.y:
+			break
 	feedback.scroll_to_line(0)
 
 

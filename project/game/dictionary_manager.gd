@@ -2,6 +2,7 @@ extends Control
 
 signal closed
 
+const Paper = preload("res://menu/paper.gd")
 const Database = preload("res://word_database.gd")
 const WordGroups = preload("res://word_groups.gd")
 
@@ -12,6 +13,10 @@ var pending: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	Paper.style_panel($Panel)
+	Paper.style_button(%Close, Paper.CREAM, 17)
+	Paper.style_button(%Import, Paper.GOLD, 19)
+	Paper.style_button(%Export, Paper.CORAL, 19)
 	%Close.pressed.connect(close)
 	%Import.pressed.connect(func() -> void: importer.popup_centered_clamped(Vector2i(760, 460)))
 	%Export.pressed.connect(func() -> void:

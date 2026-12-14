@@ -13,6 +13,7 @@ const Minimap = preload("res://minimap.gd")
 
 
 func _ready() -> void:
+	_style_dive()
 	map.show_tile_boundaries = GameSettings.show_tile_boundaries()
 	map.generate(randi())
 	var map_end := map.world_bounds.end

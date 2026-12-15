@@ -3,22 +3,22 @@ extends RefCounted
 const SAVE := "user://shark_collection.cfg"
 const DEFAULT := "reef"
 const SKINS := {
-	"reef": {"title": "Útesový žralok", "price": 0, "frames": [
+	"reef": {"title": "Útesový žralok", "price": 0, "dead": preload("res://sprites/WhTipReef_Dead.png"), "frames": [
 		preload("res://sprites/WhTipReef_Swim_1.png"),
 		preload("res://sprites/WhTipReef_Swim_2.png"),
 		preload("res://sprites/WhTipReef_Swim_3.png"),
 	]},
-	"wobegong": {"title": "Wobegong", "price": 2, "frames": [
+	"wobegong": {"title": "Wobegong", "price": 2, "dead": preload("res://sprites/Wobegong_Dead.png"), "frames": [
 		preload("res://sprites/Wobegong_Swim_1.png"),
 		preload("res://sprites/Wobegong_Swim_2.png"),
 		preload("res://sprites/Wobegong_Swim_3.png"),
 	]},
-	"hammer": {"title": "Kladivohlav", "price": 4, "frames": [
+	"hammer": {"title": "Kladivohlav", "price": 4, "dead": preload("res://sprites/GrHammerHead_Dead.png"), "frames": [
 		preload("res://sprites/GrHammerHead_Swim_1.png"),
 		preload("res://sprites/GrHammerHead_Swim_2.png"),
 		preload("res://sprites/GrHammerHead_Swim_3.png"),
 	]},
-	"spark": {"title": "SparkShark", "price": 6, "frames": [
+	"spark": {"title": "SparkShark", "price": 6, "dead": preload("res://sprites/SparkShark_Dead.png"), "frames": [
 		preload("res://sprites/SparkShark_Swim_1.png"),
 		preload("res://sprites/SparkShark_Swim_2.png"),
 		preload("res://sprites/SparkShark_Swim_3.png"),

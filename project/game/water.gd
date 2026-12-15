@@ -34,6 +34,8 @@ var current_question: Dictionary = {}
 
 var question_index := 0
 var score := 0
+## Correct answers in a row.
+var streak := 0
 var bonus_points := 0
 var pearls := 0
 var mistakes: Dictionary[String, Dictionary] = {}
@@ -225,7 +227,9 @@ func _show_answer(choice: String) -> void:
 	var mastered: bool = not entry.get("tutorial", false) and WordGroups.record_answer(entry["id"], answer_correct)
 	if answer_correct:
 		score += 1
+		streak += 1
 	else:
+		streak = 0
 		var missed: Dictionary = mistakes.get_or_add(entry["category"], {})
 		missed[entry["id"]] = missed.get(entry["id"], 0) + 1
 
@@ -236,6 +240,11 @@ func _show_answer(choice: String) -> void:
 		_record_challenge_answer()
 	question_index += 1
 	_update_progress()
+
+
+func _play_chomp() -> void:
+	chomp.stream = CHOMP_SOUNDS.pick_random()
+	chomp.play()
 
 
 func _animate_bite(creature: Fish) -> void:
@@ -270,8 +279,7 @@ func _animate_bite(creature: Fish) -> void:
 		add_child(scraps)
 		scraps.tear(creature.sprite)
 		if creature.get_script() == Fish:
-			chomp.stream = CHOMP_SOUNDS.pick_random()
-			chomp.play()
+			_play_chomp()
 	)
 	bite.chain().tween_property(art, "position", Vector2.ZERO, 0.18)
 	await bite.finished
@@ -360,11 +368,12 @@ func _close_quiz() -> void:
 	get_tree().paused = false
 
 
-func _show_dive_summary() -> void:
+func _show_dive_summary(starved := false) -> void:
 	var menu = START_SCENE.instantiate()
 	menu.set_dive_summary(score, question_index, mistakes)
 	if challenge.get("result", {}).get("completed", false):
 		menu.set_expedition_result(pearls, bonus_points, quiz.answer_feedback)
+	menu.summary_starved = starved
 	var tree := get_tree()
 	if tree.change_scene_to_node(menu) == OK:
 		tree.paused = false

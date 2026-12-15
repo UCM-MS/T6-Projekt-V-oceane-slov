@@ -36,6 +36,8 @@ func _ready() -> void:
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"swim")
 	frames.set_animation_speed(&"swim", 6.0)
+	frames.add_animation(&"dead")
+	frames.add_frame(&"dead", Collection.SKINS[Collection.selected].dead)
 	for texture: Texture2D in Collection.SKINS[Collection.selected].frames:
 		frames.add_frame(&"swim", texture)
 	swim_sprite.sprite_frames = frames
@@ -43,13 +45,29 @@ func _ready() -> void:
 	swim_sprite.scale = Vector2.ONE * 102.0 / frames.get_frame_texture(&"swim", 0).get_width()
 
 
-func bump(direction: Vector2) -> void:
+## Knocks the shark back. Returns false while it cannot be hit (in the air or just after a bump).
+func bump(direction: Vector2) -> bool:
 	if airborne or not is_physics_processing() or bump_cooldown > 0.0:
-		return
+		return false
 	cancel_mouse_swim()
 	velocity = Vector2.ZERO
 	recoil = direction.normalized() * 360.0
 	bump_cooldown = 1.1
+	return true
+
+
+func flash_hurt() -> void:
+	visual.modulate = Color(1.0, 0.45, 0.4)
+	create_tween().tween_property(visual, "modulate", Color.WHITE, 0.6)
+
+
+## The shark turns belly up and floats towards the surface.
+func faint() -> void:
+	pause_swimming()
+	swim_sprite.play(&"dead")
+	var drift := create_tween().set_trans(Tween.TRANS_SINE)
+	drift.tween_property(self, "position:y", maxf(swim_bounds.position.y + 12.0, position.y - 34.0), 1.8)
+	await drift.finished
 
 
 func _physics_process(delta: float) -> void:

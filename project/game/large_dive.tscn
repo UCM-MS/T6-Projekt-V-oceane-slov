@@ -7,6 +7,7 @@
 
 [ext_resource type="Script" path="res://menu/bubbles.gd" id="bubbles"]
 [ext_resource type="Script" path="res://ocean_life.gd" id="life"]
+[ext_resource type="Script" path="res://hunger_bar.gd" id="hunger"]
 
 [node name="LargeDive" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -36,3 +37,14 @@ script = ExtResource("4")
 [node name="Message" parent="HUD/TopPanel/Margin/Row/Guidance" index="0"]
 theme_override_colors/font_color = Color(0.06, 0.33, 0.31, 1)
 text = ""
+
+[node name="HungerBar" type="Control" parent="HUD"]
+texture_filter = 4
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 176.0
+offset_top = -60.0
+offset_right = 476.0
+offset_bottom = -9.0
+mouse_filter = 2
+script = ExtResource("hunger")

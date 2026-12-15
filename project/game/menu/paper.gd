@@ -21,13 +21,6 @@ static func style_button(button: Button, color: Color, font_size: int, radius :=
 	button.add_theme_font_size_override("font_size", font_size)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		var box := StyleBoxFlat.new()
-		box.bg_color = color
-		if state == "hover":
-			box.bg_color = color.lightened(0.22)
-		elif state == "pressed":
-			box.bg_color = color.darkened(0.1)
-		elif state == "disabled":
-			box.bg_color = color.lerp(CREAM, 0.28)
 		if button.icon and radius == 12:
 			box.content_margin_left = 24
 			box.content_margin_right = 24
@@ -40,6 +33,7 @@ static func style_button(button: Button, color: Color, font_size: int, radius :=
 		button.add_theme_stylebox_override(state, box)
 		var suffix := "" if state == "normal" else "_" + state
 		button.add_theme_color_override("font" + suffix + "_color", INK)
+	tint_button(button, color)
 	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
 	focus.set_border_width_all(2)
@@ -49,6 +43,14 @@ static func style_button(button: Button, color: Color, font_size: int, radius :=
 	button.add_theme_stylebox_override("focus", focus)
 	button.add_theme_color_override("font_focus_color", INK)
 	button.add_theme_constant_override("h_separation", 9)
+
+
+# Karty v obchode pri výbere menia iba farby už vytvorených štýlov.
+static func tint_button(button: Button, color: Color) -> void:
+	button.get_theme_stylebox("normal").bg_color = color
+	button.get_theme_stylebox("hover").bg_color = color.lightened(0.22)
+	button.get_theme_stylebox("pressed").bg_color = color.darkened(0.1)
+	button.get_theme_stylebox("disabled").bg_color = color.lerp(CREAM, 0.28)
 
 
 func _draw() -> void:

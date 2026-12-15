@@ -6,55 +6,47 @@ extends Polygon2D
 
 const SketchStyle = preload("res://sketch_style.gd")
 
+var _changes := SketchStyle.RebuildQueue.new()
+
 @export var fill: SketchStyle.Fill = SketchStyle.Fill.PENCIL:
 	set(value):
 		fill = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 @export var outline: SketchStyle.Outline = SketchStyle.Outline.CLOSED:
 	set(value):
 		outline = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 @export_range(0.0, 1.0) var outline_strength := 1.0:
 	set(value):
 		outline_strength = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 ## Inner layers of earth (see SketchStyle.GROUND_STRATA), for the main seabed.
 @export var strata := false:
 	set(value):
 		strata = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 ## Changes the shape of the wobble; 0 picks one from the node name.
 @export var sketch_seed := 0:
 	set(value):
 		sketch_seed = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 
 var _sketch: Node2D
 var _built_polygon := PackedVector2Array()
-var _rebuild_queued := false
 
 
 func _ready() -> void:
+	set_process(Engine.is_editor_hint())
 	_rebuild()
 
 
 func _process(_delta: float) -> void:
 	# In the editor, follow changes of the polygon itself.
-	if Engine.is_editor_hint() and polygon != _built_polygon:
+	if polygon != _built_polygon:
 		_rebuild()
-	elif not Engine.is_editor_hint():
-		set_process(false)
-
-
-func _queue_rebuild() -> void:
-	if not is_inside_tree() or _rebuild_queued:
-		return
-	_rebuild_queued = true
-	_rebuild.call_deferred()
 
 
 func _rebuild() -> void:
-	_rebuild_queued = false
 	if is_instance_valid(_sketch):
 		_sketch.queue_free()
 	_built_polygon = polygon.duplicate()

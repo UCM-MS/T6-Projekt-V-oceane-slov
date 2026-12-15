@@ -5,8 +5,8 @@ const Paper = preload("res://menu/paper.gd")
 const WordGroups = preload("res://word_groups.gd")
 const GameSettings = preload("res://game_settings.gd")
 const WordDatabase = preload("res://word_database.gd")
-
 const Collection = preload("res://shark_collection.gd")
+
 var summary_correct := 0
 var summary_answered := -1
 var summary_mistakes: Dictionary[String, Dictionary] = {}
@@ -43,11 +43,7 @@ func _ready() -> void:
 	$DictionaryManager.closed.connect(_on_dictionary_closed)
 	var boundaries: CheckButton = %TileBoundaries
 	boundaries.set_pressed_no_signal(GameSettings.show_tile_boundaries())
-	_rebuild_groups()
-
-	_rebuild_difficulties()
-	_update_selection_hint()
-	_update_dive_button()
+	_rebuild_choices()
 
 	if summary_answered >= 0:
 		_show_dive_summary()
@@ -73,10 +69,15 @@ func _refresh_balance() -> void:
 	%Count.text = str(Collection.pearls)
 
 
+func _set_menu_visible(shown: bool) -> void:
+	$Menu.visible = shown
+	%Shop.visible = shown
+	%Pearls.visible = shown or $ShopSheet.visible
+
+
 func _toggle_shop(open: bool) -> void:
 	$ShopSheet.visible = open
-	$Menu.visible = not open
-	%Shop.visible = not open
+	_set_menu_visible(not open)
 	if open:
 		$ShopSheet.select_skin(Collection.selected)
 	else:
@@ -94,11 +95,17 @@ func _update_sound_icon() -> void:
 	%Sound.tooltip_text = "Zapnúť zvuk" if muted else "Stíšiť zvuk"
 
 
+func _rebuild_choices() -> void:
+	_rebuild_groups()
+	_rebuild_difficulties()
+	_update_selection()
+
+
 func _rebuild_difficulties() -> void:
 	_clear_choices(difficulties)
-	for difficulty in WordGroups.available_difficulties():
+	for difficulty in WordDatabase.available_difficulties():
 		var button := settings.choice(difficulty.capitalize(), difficulty in WordGroups.selected_difficulties, 142)
-		button.toggled.connect(_on_difficulty_toggled.bind(difficulty))
+		button.toggled.connect(_on_choice_toggled.bind(difficulty, WordGroups.selected_difficulties))
 		difficulties.add_child(button)
 
 
@@ -126,15 +133,8 @@ func _rebuild_groups() -> void:
 		var button := settings.choice(label, category.id in WordGroups.selected, width)
 		button.tooltip_text = category.name
 		button.accessibility_name = category.name
-		button.toggled.connect(_on_group_toggled.bind(category.id))
+		button.toggled.connect(_on_choice_toggled.bind(category.id, WordGroups.selected))
 		groups.add_child(button)
-
-
-func _update_dive_button() -> void:
-	var no_questions := WordGroups.load_questions().is_empty()
-	$Menu/DiveButton.disabled = no_questions
-	$Menu/DiveButton.tooltip_text = "Vyber dostupné kategórie a obtiažnosti v nastaveniach." if no_questions else ""
-	%SummaryReplay.disabled = no_questions
 
 
 func _on_dictionary_pressed() -> void:
@@ -144,10 +144,7 @@ func _on_dictionary_pressed() -> void:
 
 func _on_dictionary_closed() -> void:
 	WordGroups.refresh_selection()
-	_rebuild_difficulties()
-	_rebuild_groups()
-	_update_selection_hint()
-	_update_dive_button()
+	_rebuild_choices()
 	_show_settings()
 	%DictionaryButton.grab_focus()
 
@@ -191,9 +188,7 @@ func _show_dive_summary() -> void:
 	Paper.style_button(%SummaryReplay, Paper.GOLD, 18)
 	Paper.style_button(%SummaryDone, Paper.CORAL, 18)
 	%SummaryReward.add_theme_color_override("font_color", Color("116856"))
-	$Menu.hide()
-	%Shop.hide()
-	%Pearls.hide()
+	_set_menu_visible(false)
 	$Summary.show()
 	var action: Button = %SummaryReplay if completed else %SummaryDone
 	action.grab_focus()
@@ -214,21 +209,19 @@ func _show_mistake_groups() -> void:
 			words.append("%s (%d×)" % [label, count] if count > 1 else label)
 
 		summary_details.push_bold()
-		summary_details.add_text("%s · %d× nesprávne\n" % [WordGroups.category_name(consonant), mistakes_count])
+		summary_details.add_text("%s · %d× nesprávne\n" % [WordDatabase.category_name(consonant), mistakes_count])
 		summary_details.pop()
 		summary_details.add_text("\n".join(words) + "\n\n")
 
 
 func _on_summary_done_pressed() -> void:
 	$Summary.hide()
-	%Shop.show()
-	%Pearls.show()
-	$Menu.show()
+	_set_menu_visible(true)
 	$Menu/DiveButton.grab_focus()
 
 
 func _on_dive_pressed() -> void:
-	if WordGroups.load_questions().is_empty():
+	if not WordGroups.has_questions():
 		_on_settings_pressed()
 		return
 	get_tree().change_scene_to_file("res://large_dive.tscn")
@@ -245,16 +238,13 @@ func _on_tile_boundaries_toggled(enabled: bool) -> void:
 func _on_settings_pressed() -> void:
 	WordGroups.refresh_selection()
 	_rebuild_groups()
-	_update_selection_hint()
+	_update_selection()
 	_show_settings()
 	fullscreen_button.grab_focus()
 
 
 func _show_settings() -> void:
-	$Menu.hide()
-	$Branding.show()
-	%Shop.hide()
-	%Pearls.hide()
+	_set_menu_visible(false)
 	settings.show()
 
 
@@ -267,40 +257,37 @@ func _set_fullscreen(enabled: bool) -> void:
 	get_window().mode = Window.MODE_FULLSCREEN if enabled else Window.MODE_WINDOWED
 
 
-func _on_group_toggled(enabled: bool, consonant: String) -> void:
+func _on_choice_toggled(enabled: bool, id: String, selection: Array[String]) -> void:
 	if enabled:
-		WordGroups.selected.append(consonant)
+		selection.append(id)
 	else:
-		WordGroups.selected.erase(consonant)
-	_update_selection_hint()
+		selection.erase(id)
+	_update_selection()
 
 
-func _on_difficulty_toggled(enabled: bool, difficulty: String) -> void:
-	if enabled:
-		WordGroups.selected_difficulties.append(difficulty)
-	else:
-		WordGroups.selected_difficulties.erase(difficulty)
-	_update_selection_hint()
-
-
-func _update_selection_hint() -> void:
+func _update_selection() -> void:
 	var message := ""
-	var no_categories := WordGroups.category_ids().is_empty()
+	var no_categories := groups.get_child_count() == 0
 	if no_categories:
 		message = "Importuj databázu s aktívnymi otázkami."
 	elif WordGroups.selected.is_empty():
 		message = "Vyber aspoň jednu kategóriu."
 	elif WordGroups.selected_difficulties.is_empty():
 		message = "Vyber aspoň jednu obtiažnosť."
-	elif WordGroups.load_questions().is_empty():
+	elif not WordGroups.has_questions():
 		message = "Pre tento výber nie sú dostupné otázky. Zmeň výber."
 	%SelectionHint.text = message
-	%SelectionHint.visible = not message.is_empty()
-	done.disabled = not message.is_empty() and not no_categories
+	var unavailable := not message.is_empty()
+	%SelectionHint.visible = unavailable
+	# Aj pri prázdnej databáze sa hráč musí vedieť vrátiť do menu.
+	done.disabled = unavailable and not no_categories
+	$Menu/DiveButton.disabled = unavailable
+	$Menu/DiveButton.tooltip_text = "Vyber dostupné kategórie a obtiažnosti v nastaveniach." if unavailable else ""
+	%SummaryReplay.disabled = unavailable
 
 
 func _on_done_pressed() -> void:
-	_update_selection_hint()
+	_update_selection()
 	if done.disabled:
 		return
 	if WordGroups.save_selection() != OK:
@@ -309,10 +296,6 @@ func _on_done_pressed() -> void:
 		return
 
 	%SelectionHint.hide()
-	_update_dive_button()
 	settings.hide()
-	%Shop.show()
-	%Pearls.show()
-	$Branding.show()
-	$Menu.show()
+	_set_menu_visible(true)
 	$Menu/SettingsButton.grab_focus()

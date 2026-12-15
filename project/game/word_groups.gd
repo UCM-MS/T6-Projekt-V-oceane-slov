@@ -3,34 +3,24 @@ extends RefCounted
 const GameSettings = preload("res://game_settings.gd")
 const WordDatabase = preload("res://word_database.gd")
 
-const DIFFICULTIES: Array[String] = WordDatabase.DIFFICULTIES
 const PRACTICE_CHANCE := 0.35
 const REQUIRED_CORRECT := 2
 
 static var selected: Array[String] = []
-static var selected_difficulties: Array[String] = DIFFICULTIES.duplicate()
+static var selected_difficulties: Array[String] = WordDatabase.DIFFICULTIES.duplicate()
 static var correct_needed: Dictionary[String, int] = {}
 
 
 static func load_selection() -> void:
 	selected = _load_valid_selection("consonants", category_ids())
-	selected_difficulties = _load_valid_selection("difficulties", available_difficulties())
-	if load_questions().is_empty():
+	selected_difficulties = _load_valid_selection("difficulties", WordDatabase.available_difficulties())
+	if not has_questions():
 		select_all()
-
-
-static func available_difficulties() -> Array[String]:
-	var used := {}
-	for category in WordDatabase.categories():
-		if category.enabled:
-			for q: Dictionary in category.questions:
-				used[q.difficulty] = true
-	return DIFFICULTIES.filter(func(level: String) -> bool: return used.has(level))
 
 
 static func select_all() -> void:
 	selected = category_ids()
-	selected_difficulties = available_difficulties()
+	selected_difficulties = WordDatabase.available_difficulties()
 
 
 static func category_ids() -> Array[String]:
@@ -38,11 +28,6 @@ static func category_ids() -> Array[String]:
 	for category in WordDatabase.available_categories():
 		result.append(category["id"])
 	return result
-
-
-static func category_name(id: String) -> String:
-	var category := WordDatabase.category(id)
-	return category["name"] if not category.is_empty() else id
 
 
 static func refresh_selection() -> void:
@@ -71,17 +56,13 @@ static func save_selection() -> Error:
 	return GameSettings.set_value("quiz", "difficulties", selected_difficulties)
 
 
+static func has_questions() -> bool:
+	# V menu stačí prvá zhoda. Celú sadu načítame až pri ponore.
+	return not WordDatabase.questions_for(selected, selected_difficulties, 1).is_empty()
+
+
 static func load_questions() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for category in WordDatabase.categories():
-		if not category["enabled"] or category["id"] not in selected:
-			continue
-		for entry: Dictionary in category["questions"]:
-			if entry["difficulty"] not in selected_difficulties:
-				continue
-			entry["category"] = category["id"]
-			result.append(entry)
-	return result
+	return WordDatabase.questions_for(selected, selected_difficulties)
 
 
 static func pick_question(pool: Array[Dictionary]) -> Dictionary:

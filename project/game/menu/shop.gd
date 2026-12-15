@@ -22,6 +22,7 @@ func _ready() -> void:
 		card.expand_icon = true
 		card.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		Paper.style_button(card, Paper.CREAM, 16, 10)
 		card.pressed.connect(select_skin.bind(id))
 		%Skins.add_child(card)
 		cards[id] = card
@@ -39,7 +40,7 @@ func select_skin(id: String) -> void:
 		elif key in Collection.owned:
 			status = "Vlastníš"
 		cards[key].text = item.title + "  ·  " + status
-		Paper.style_button(cards[key], Paper.GOLD if key == preview else tint, 16, 10)
+		Paper.tint_button(cards[key], Paper.GOLD if key == preview else tint)
 	cards[id].grab_focus()
 	var price: int = Collection.SKINS[id].price
 	var owned := id in Collection.owned

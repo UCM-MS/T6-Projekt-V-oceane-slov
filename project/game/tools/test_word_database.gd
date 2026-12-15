@@ -68,6 +68,11 @@ func _run() -> void:
 	WordGroups.load_selection()
 	check(WordGroups.load_questions().size() == 251, "Default pool includes all words")
 
+	var original := snapshot()
+	var sample_question := WordGroups.load_questions()[0]
+	sample_question.options[0] = "changed"
+	check(snapshot() == original, "Game questions are independent of stored questions")
+
 	var groups := WordGroups.category_ids()
 	var combinations := 0
 	for consonants in range(1, 1 << groups.size()):
@@ -87,6 +92,7 @@ func _run() -> void:
 						if entry["difficulty"] in WordGroups.selected_difficulties:
 							expected += 1
 			check(WordGroups.load_questions().size() == expected, "Filtered pool matches database")
+			check(WordGroups.has_questions() == (expected > 0), "Availability matches filtered pool")
 			combinations += 1
 	print("Validated filter combinations: ", combinations)
 	WordGroups.load_selection()
@@ -115,6 +121,17 @@ func _run() -> void:
 	manager.close()
 	check(total() == 3 and WordGroups.load_questions().size() == 3, "Imported pool")
 	check(menu.groups.get_child_count() == 1, "Dynamic category")
+	var group: Button = menu.groups.get_child(0)
+	group.button_pressed = false
+	check(WordGroups.selected.is_empty() and menu.done.disabled, "Empty selection after import")
+	group.button_pressed = true
+	check(WordGroups.has_questions() and not menu.done.disabled, "Restored category")
+	var difficulty: Button = menu.difficulties.get_child(0)
+	var level_count := WordGroups.selected_difficulties.size()
+	difficulty.button_pressed = false
+	check(WordGroups.selected_difficulties.size() == level_count - 1, "Difficulty after import")
+	difficulty.button_pressed = true
+	check(WordGroups.load_questions().size() == 3, "Restored difficulty")
 	menu.free()
 	var saved := snapshot()
 	Database._loaded = false

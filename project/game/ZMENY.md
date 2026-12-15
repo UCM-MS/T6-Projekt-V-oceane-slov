@@ -20,10 +20,9 @@ Tlačidlo „Vstúpiť do vody“ spúšťa výpravu na generovanej mape. Pôvod
 
 **Preddefinované miesta spawnu v dlaždiciach**
 - Dlaždice v `map_tiles/` majú `Marker2D` body v skupinách:
-  - `spawn_wreck`: rovné dno pre vrak (basin, spodok útesu a strmého svahu),
-  - `spawn_chest`: miesta v jaskyniach (tunel, odbočka tunela, slepý koniec),
-  - `spawn_chest_alt`: miesta mimo jaskýň (napríklad na útese, šelfe alebo svahu).
-- Každý z troch prechodov medzi hĺbkami má miesto pre vrak aj truhlu. Generátor zozbiera miesta zo všetkých položených dlaždíc vrátane zrkadlovo otočených a pri presune vynechá predchádzajúce polohy.
+  - `spawn_wreck` pre vrak na rovnom dne v panve, pod útesom alebo pod strmým svahom,
+  - `spawn_chest` pre truhlu v tuneli, odbočke alebo slepom konci jaskyne.
+- Každý z troch prechodov medzi hĺbkami má miesto pre vrak. Generátor zozbiera miesta zo všetkých položených dlaždíc vrátane zrkadlovo otočených a pri presune vynechá predchádzajúce polohy.
 - Nové miesto pridáš tak, že do dlaždice v editore vložíš `Marker2D` a dáš ho do jednej z týchto skupín.
 
 ## Súbory

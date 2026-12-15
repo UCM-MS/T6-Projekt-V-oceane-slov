@@ -62,11 +62,6 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
-func _can_see(point: Vector2) -> bool:
-	var sight := PhysicsRayQueryParameters2D.create(shark.position, point, 1)
-	return get_world_2d().direct_space_state.intersect_ray(sight).is_empty()
-
-
 func _on_challenge_finished(passed: bool) -> Dictionary:
 	var opening_chest := quest.stage == TreasureQuest.Stage.FIND_CHEST
 	var result := quest.finish(passed)

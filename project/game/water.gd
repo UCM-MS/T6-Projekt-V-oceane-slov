@@ -124,6 +124,12 @@ func _update_progress() -> void:
 		progress.text += "   Perly: %d" % pearls
 
 
+func _can_see(point: Vector2) -> bool:
+	# Rybu aj cieľ výpravy musí od žraloka deliť iba voda.
+	var sight := PhysicsRayQueryParameters2D.create(shark.global_position, point, 1)
+	return get_world_2d().direct_space_state.intersect_ray(sight).is_empty()
+
+
 func _physics_process(delta: float) -> void:
 	var mouth_position: Vector2 = shark.mouth.global_position
 	var shark_position: Vector2 = shark.global_position
@@ -133,8 +139,7 @@ func _physics_process(delta: float) -> void:
 		creature.update_movement_audio(shark_position, previous_position)
 		if shark.airborne or not creature.touches_mouth(mouth_position):
 			continue
-		var sight := PhysicsRayQueryParameters2D.create(shark_position, creature.global_position, 1)
-		if not get_world_2d().direct_space_state.intersect_ray(sight).is_empty():
+		if not _can_see(creature.global_position):
 			continue
 		active_creature = creature
 		_open_question()

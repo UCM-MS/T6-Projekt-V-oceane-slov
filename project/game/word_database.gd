@@ -70,12 +70,40 @@ static func categories() -> Array[Dictionary]:
 	return _categories.duplicate(true)
 
 
-static func category(id: String) -> Dictionary:
+static func category_name(id: String) -> String:
 	ensure_loaded()
 	for item in _categories:
-		if item["id"] == id:
-			return item.duplicate(true)
-	return {}
+		if item.id == id:
+			return item.name
+	return id
+
+
+static func available_difficulties() -> Array[String]:
+	ensure_loaded()
+	var used := {}
+	for category in _categories:
+		if category.enabled:
+			for question: Dictionary in category.questions:
+				used[question.difficulty] = true
+	return DIFFICULTIES.filter(func(level: String) -> bool: return used.has(level))
+
+
+static func questions_for(ids: Array[String], levels: Array[String], limit := 0) -> Array[Dictionary]:
+	ensure_loaded()
+	var result: Array[Dictionary] = []
+	for category in _categories:
+		if not category.enabled or category.id not in ids:
+			continue
+		for entry: Dictionary in category.questions:
+			if entry.difficulty not in levels:
+				continue
+			# Hra pridáva kategóriu iba do kópie, aby sa nezmenil export JSON.
+			var question := entry.duplicate(true)
+			question.category = category.id
+			result.append(question)
+			if result.size() == limit:
+				return result
+	return result
 
 
 static func available_categories() -> Array[Dictionary]:

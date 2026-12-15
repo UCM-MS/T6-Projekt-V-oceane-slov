@@ -71,13 +71,13 @@ func _finish_encounter(creature: Fish) -> void:
 	creature.queue_free()
 	instruction.text = "Tutoriál splnený!"
 	start_dive.show()
-	if WordGroups.load_questions().is_empty():
+	if not WordGroups.has_questions():
 		start_dive.text = "Späť do menu"
 	start_dive.grab_focus()
 
 
 func _on_start_dive_pressed() -> void:
-	var next := "res://start.tscn" if WordGroups.load_questions().is_empty() else "res://large_dive.tscn"
+	var next := "res://start.tscn" if not WordGroups.has_questions() else "res://large_dive.tscn"
 	get_tree().change_scene_to_file(next)
 
 

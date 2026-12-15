@@ -6,7 +6,6 @@ const SwimFacing = preload("res://swim_facing.gd")
 var floor_profile := PackedVector2Array()
 var swim_bounds: Rect2
 var floor_clearance := 24.0
-var escape_message := "Ryba ušla. Pozri si správny tvar."
 var facing := SwimFacing.new(-1.0)
 var facing_direction := Vector2.LEFT
 var turns_to_motion := true

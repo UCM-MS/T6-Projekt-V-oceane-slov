@@ -3,7 +3,6 @@ extends "res://quiz_fish.gd"
 func _ready() -> void:
 	turns_to_motion = false
 	velocity = Vector2(randf_range(18.0, 28.0) * signf(velocity.x), 0.0)
-	escape_message = "Krab ušiel. Pozri si správny tvar."
 
 func place_on_floor(x: float) -> void:
 	position = Vector2(x, DiveGeometry.floor_y(floor_profile, x) - 12.0)

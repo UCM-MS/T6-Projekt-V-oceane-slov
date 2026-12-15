@@ -6,48 +6,40 @@ extends Node2D
 
 const SketchStyle = preload("res://sketch_style.gd")
 
+var _changes := SketchStyle.RebuildQueue.new()
+
 @export var source: Polygon2D:
 	set(value):
 		source = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 @export var mode: SketchStyle.Outline = SketchStyle.Outline.SURFACE:
 	set(value):
 		mode = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 @export_range(0.0, 1.0) var strength := 1.0:
 	set(value):
 		strength = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 @export var sketch_seed := 1:
 	set(value):
 		sketch_seed = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 
 var _sketch: Node2D
 var _built_polygon := PackedVector2Array()
-var _rebuild_queued := false
 
 
 func _ready() -> void:
+	set_process(Engine.is_editor_hint())
 	_rebuild()
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() and source != null and source.polygon != _built_polygon:
+	if source != null and source.polygon != _built_polygon:
 		_rebuild()
-	elif not Engine.is_editor_hint():
-		set_process(false)
-
-
-func _queue_rebuild() -> void:
-	if not is_inside_tree() or _rebuild_queued:
-		return
-	_rebuild_queued = true
-	_rebuild.call_deferred()
 
 
 func _rebuild() -> void:
-	_rebuild_queued = false
 	if is_instance_valid(_sketch):
 		_sketch.queue_free()
 	if source == null:

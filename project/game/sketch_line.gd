@@ -5,37 +5,29 @@ extends Line2D
 
 const SketchStyle = preload("res://sketch_style.gd")
 
+var _changes := SketchStyle.RebuildQueue.new()
+
 @export var contour := true:
 	set(value):
 		contour = value
-		_queue_rebuild()
+		_changes.request(self, _rebuild)
 
 var _contour_line: Line2D
 var _built_points := PackedVector2Array()
-var _rebuild_queued := false
 
 
 func _ready() -> void:
+	set_process(Engine.is_editor_hint())
 	_rebuild()
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() and (points != _built_points or (_contour_line != null
+	if (points != _built_points or (_contour_line != null
 			and not is_equal_approx(_contour_line.width, width + 3.0))):
 		_rebuild()
-	elif not Engine.is_editor_hint():
-		set_process(false)
-
-
-func _queue_rebuild() -> void:
-	if not is_inside_tree() or _rebuild_queued:
-		return
-	_rebuild_queued = true
-	_rebuild.call_deferred()
 
 
 func _rebuild() -> void:
-	_rebuild_queued = false
 	SketchStyle.style_line(self, SketchStyle.COLOR_LINE)
 	if is_instance_valid(_contour_line):
 		_contour_line.queue_free()

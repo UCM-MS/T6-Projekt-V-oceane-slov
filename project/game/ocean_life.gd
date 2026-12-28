@@ -1,5 +1,12 @@
 extends Node2D
 
+## The shark ate something without a question, or ran into a hazard.
+signal fed(amount: float)
+signal hurt(amount: float)
+
+const PaperScraps = preload("res://paper_scraps.gd")
+const DiveGeometry = preload("res://dive_geometry.gd")
+const TORPEDO := preload("res://sprites/Torpedo.png")
 const PUFFER := [
 	preload("res://sprites/Pufferfish_Shrunk_1.png"),
 	preload("res://sprites/Pufferfish_Shrunk_2.png"),
@@ -9,10 +16,30 @@ const PUFFER := [
 const SUB := [preload("res://sprites/Submarine_1.png"), preload("res://sprites/Submarine_2.png")]
 const FISH := [preload("res://sprites/Herring_1.png"), preload("res://sprites/Herring_2.png")]
 
+## A pufferfish stays inflated this long, then it has to rest and is safe to eat.
+const PUFF_TIME := 2.2
+const REST_TIME := 2.5
+const PUFFER_RESPAWN := 20.0
+const PUFFER_FOOD := 12.0
+const SPIKE_BITE_DAMAGE := 20.0
+const SPIKE_TOUCH_DAMAGE := 10.0
+
+const TORPEDO_SPEED := 185.0
+const TORPEDO_DAMAGE := 20.0
+const TORPEDO_LIFETIME := 5.0
+const TORPEDO_RANGE := Vector2(190.0, 520.0)
+const RELOAD_TIME := 2.6
+
 class Puffer extends Sprite2D:
 	var home: Vector2
 	var inflation := 0.0
+	var puffed := 0.0
 	var rest := 0.0
+	var eaten := 0.0
+
+class Torpedo extends Sprite2D:
+	var velocity: Vector2
+	var age := 0.0
 
 class School:
 	var home: Vector2
@@ -21,6 +48,8 @@ class School:
 
 var puffers: Array[Puffer] = []
 var schools: Array[School] = []
+var torpedoes: Array[Torpedo] = []
+var reload := 0.0
 var submarine: Sprite2D
 var shark: CharacterBody2D
 var elapsed := 0.0
@@ -63,25 +92,66 @@ func advance(delta: float) -> void:
 	for fish in puffers:
 		_update_puffer(fish, delta)
 	_update_submarine(delta)
+	_update_torpedoes(delta)
 	_update_schools(delta)
 	queue_redraw()
 
 
 func _update_puffer(fish: Puffer, delta: float) -> void:
+	if fish.eaten > 0:
+		fish.eaten -= delta
+		# Do not pop back into view right in front of the shark.
+		if fish.eaten <= 0 and shark.position.distance_to(fish.home) < 620:
+			fish.eaten = 1.0
+		fish.visible = fish.eaten <= 0
+		return
 	var phase := elapsed + fish.home.x
 	fish.position = fish.home + Vector2(32 * sin(phase * 0.6), 13 * cos(phase))
 	var away := shark.position - fish.position
 	fish.rest = maxf(0, fish.rest - delta)
 	var alert := away.length() < 146 and fish.rest <= 0
+	fish.puffed = fish.puffed + delta if alert else 0.0
+	if fish.puffed > PUFF_TIME:
+		fish.puffed = 0.0
+		fish.rest = REST_TIME
 	fish.inflation = move_toward(fish.inflation, 1.0 if alert else 0.0, delta * 3.5)
 	var frame := int(phase * 4) % 2
 	if fish.inflation > 0.1:
 		frame = 3 if fish.inflation > 0.78 else 2
 	fish.texture = PUFFER[frame]
 	fish.scale = Vector2.ONE * (0.29 + fish.inflation * 0.13)
-	if alert and fish.inflation > 0.65 and away.length() < 69:
-		shark.bump(away if away.length() > 1 else Vector2.UP)
-		fish.rest = 2.5
+	if shark.airborne:
+		return
+	var spiky := fish.inflation > 0.5
+	var push := away if away.length() > 1 else Vector2.UP
+	if shark.mouth.global_position.distance_to(fish.global_position) < 30 + 16 * fish.inflation:
+		if not spiky:
+			_eat_puffer(fish)
+			fed.emit(PUFFER_FOOD)
+		elif shark.bump(push):
+			_eat_puffer(fish)
+			hurt.emit(SPIKE_BITE_DAMAGE)
+	elif spiky and away.length() < 60 and shark.bump(push):
+		fish.rest = REST_TIME
+		hurt.emit(SPIKE_TOUCH_DAMAGE)
+
+
+func _eat_puffer(fish: Puffer) -> void:
+	_tear(fish)
+	fish.hide()
+	fish.eaten = PUFFER_RESPAWN
+	fish.inflation = 0.0
+	fish.puffed = 0.0
+	fish.rest = 0.0
+
+
+func _tear(sprite: Sprite2D) -> void:
+	var scraps := PaperScraps.new()
+	scraps.position = sprite.position
+	scraps.rotation = sprite.rotation
+	add_child(scraps)
+	var mirror := Vector2(-1 if sprite.flip_h else 1, -1 if sprite.flip_v else 1)
+	scraps.tear_texture(sprite.texture, sprite.scale * mirror)
 
 
 func _update_submarine(delta: float) -> void:
@@ -103,6 +173,49 @@ func _update_submarine(delta: float) -> void:
 			or submarine.position.x > map_width + 90):
 		submarine.hide()
 		next_pass = randf_range(15, 28)
+		return
+	reload = maxf(0.0, reload - delta)
+	# Fires only forwards and from a distance that leaves time to swim away.
+	var ahead := away.x * direction > absf(away.y) * 0.4
+	if (reload <= 0 and ahead and not shark.airborne
+			and away.length() > TORPEDO_RANGE.x and away.length() < TORPEDO_RANGE.y):
+		_fire_torpedo()
+		reload = RELOAD_TIME
+
+
+func _fire_torpedo() -> void:
+	var torpedo := Torpedo.new()
+	torpedo.texture = TORPEDO
+	torpedo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	torpedo.scale = Vector2.ONE * 0.28
+	torpedo.position = submarine.position + Vector2(direction * 62, 8)
+	torpedo.velocity = torpedo.position.direction_to(shark.position) * TORPEDO_SPEED
+	torpedo.rotation = torpedo.velocity.angle()
+	torpedo.flip_v = torpedo.velocity.x < 0
+	add_child(torpedo)
+	torpedoes.append(torpedo)
+
+
+func _update_torpedoes(delta: float) -> void:
+	for torpedo: Torpedo in torpedoes.duplicate():
+		var next := torpedo.position + torpedo.velocity * delta
+		torpedo.age += delta
+		var done := torpedo.age > TORPEDO_LIFETIME or next.y < DiveGeometry.SURFACE_Y
+		if not done and not shark.airborne and next.distance_to(shark.position) < 42:
+			done = true
+			if shark.bump(torpedo.velocity):
+				hurt.emit(TORPEDO_DAMAGE)
+		done = done or _hits_terrain(torpedo.position, next)
+		torpedo.position = next
+		if done:
+			_tear(torpedo)
+			torpedoes.erase(torpedo)
+			torpedo.queue_free()
+
+
+func _hits_terrain(from: Vector2, to: Vector2) -> bool:
+	var path := PhysicsRayQueryParameters2D.create(to_global(from), to_global(to), 1)
+	return not get_world_2d().direct_space_state.intersect_ray(path).is_empty()
 
 
 func _center(school: School) -> Vector2:

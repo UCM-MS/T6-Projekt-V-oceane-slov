@@ -29,6 +29,10 @@ const CAVE_END := preload("res://map_tiles/cave_end.tscn")
 const CAVE_TUNNEL := preload("res://map_tiles/cave_tunnel.tscn")
 const KELP_BED := preload("res://map_tiles/kelp_bed.tscn")
 const CRAB_CAP_MARGIN := 65.0
+## A crab in a cave needs this much room above the floor, and preferably no steep shaft.
+const CAVE_HEADROOM := 70.0
+const CAVE_MAX_SLOPE := 1.8
+const CAVE_MIN_WALK := 130.0
 ## Spawn markers are Marker2D children of tile scenes, put in one of these groups.
 const SPAWN_WRECK := &"spawn_wreck"
 const SPAWN_CHEST := &"spawn_chest"
@@ -334,6 +338,34 @@ func crab_walk_bounds(bounds: Rect2) -> Rect2:
 		best.position.x = start
 		best.size.x = bounds.end.x - start
 	return best
+
+
+## The walkable parts of a cave floor, each as (start x, end x).
+func cave_walks(cave: Cave) -> Array[Vector2]:
+	var walks := _find_walks(cave, CAVE_MAX_SLOPE)
+	# A short cave can be just two shafts that meet at the bottom.
+	return walks if not walks.is_empty() else _find_walks(cave, INF)
+
+
+func _find_walks(cave: Cave, max_slope: float) -> Array[Vector2]:
+	const STEP := 10.0
+	var walks: Array[Vector2] = []
+	var start := INF
+	var x := cave.ceiling[0].x + STEP
+	var end := cave.ceiling[-1].x - STEP
+	while x <= end + STEP:
+		var floor_height := DiveGeometry.floor_y(floor_profile, x)
+		var rise := absf(DiveGeometry.floor_y(floor_profile, x + STEP) - floor_height)
+		var walkable := (x <= end and rise <= STEP * max_slope
+				and Geometry2D.is_point_in_polygon(Vector2(x, floor_height - CAVE_HEADROOM), cave.interior))
+		if walkable:
+			start = minf(start, x)
+		elif start != INF:
+			if x - STEP - start >= CAVE_MIN_WALK:
+				walks.append(Vector2(start, x - STEP))
+			start = INF
+		x += STEP
+	return walks
 
 
 func _draw() -> void:

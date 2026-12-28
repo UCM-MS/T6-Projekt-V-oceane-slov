@@ -14,6 +14,10 @@ var age := 0.0
 # Cut the current animation frame along a shared irregular grid.
 func tear(sprite: AnimatedSprite2D) -> void:
 	var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	tear_texture(frame, sprite.scale * Vector2(-1 if sprite.flip_h else 1, 1))
+
+
+func tear_texture(frame: Texture2D, scale_factor: Vector2) -> void:
 	var atlas := frame as AtlasTexture
 	var size := frame.get_size()
 	var grid: Array[Vector2] = []
@@ -35,7 +39,6 @@ func tear(sprite: AnimatedSprite2D) -> void:
 			paper.texture = atlas.atlas if atlas else frame
 			var uv := PackedVector2Array()
 			var points := PackedVector2Array()
-			var scale_factor := sprite.scale * Vector2(-1 if sprite.flip_h else 1, 1)
 			for index in [i, i + 1, i + 6, i + 5]:
 				uv.append(grid[index] + (atlas.region.position if atlas else Vector2.ZERO))
 				points.append((grid[index] - center) * scale_factor)

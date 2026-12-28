@@ -12,6 +12,7 @@ var summary_answered := -1
 var summary_mistakes: Dictionary[String, Dictionary] = {}
 var summary_reward := ""
 var summary_feedback := ""
+var summary_starved := false
 
 @onready var settings: SettingsSheet = $Settings
 @onready var groups: GridContainer = %Groups
@@ -171,6 +172,12 @@ func _show_dive_summary() -> void:
 		%SummarySubtitle.show()
 		%SummaryReplay.show()
 		%SummaryDone.text = "Späť do hlavného menu"
+	elif summary_starved:
+		%SummaryHeading.text = "Žralok vyhladol"
+		%SummaryReward.text = "Skús to znova! Za správne odpovede sa naje."
+		%SummaryReward.show()
+		%SummaryReplay.show()
+		%SummaryDone.text = "Späť do hlavného menu"
 
 	if summary_answered == 0:
 		summary_details.add_text("V tomto ponore si ešte neodpovedal na žiadnu otázku.")
@@ -190,7 +197,7 @@ func _show_dive_summary() -> void:
 	%SummaryReward.add_theme_color_override("font_color", Color("116856"))
 	_set_menu_visible(false)
 	$Summary.show()
-	var action: Button = %SummaryReplay if completed else %SummaryDone
+	var action: Button = %SummaryReplay if completed or summary_starved else %SummaryDone
 	action.grab_focus()
 
 

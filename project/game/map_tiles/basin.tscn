@@ -17,13 +17,6 @@ fill = 2
 outline = 0
 polygon = PackedVector2Array(63, 441, 143, 456, 205, 464, 310, 462, 411, 446, 411, 454, 313, 474, 196, 474, 106, 461)
 
-[node name="LowCoral" type="Polygon2D" parent="."]
-script = ExtResource("sketch_polygon")
-color = Color(0.78, 0.6, 1, 1)
-fill = 1
-outline = 1
-polygon = PackedVector2Array(230, 463, 220, 453, 231, 453, 236, 458, 243, 448, 251, 450, 248, 458, 260, 456, 269, 460, 255, 463)
-
 [node name="Floor" type="Line2D" parent="."]
 visible = false
 points = PackedVector2Array(0, 430, 63, 441, 143, 456, 205, 464, 310, 462, 411, 446, 480, 430)
@@ -32,3 +25,6 @@ default_color = Color(0.46, 0.5, 0.47, 1)
 
 [node name="WreckSpot" type="Marker2D" parent="." groups=["spawn_wreck"]]
 position = Vector2(240, 463)
+
+[node name="KelpSpot" type="Marker2D" parent="." groups=["spawn_kelp"]]
+position = Vector2(245, 463)

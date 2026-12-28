@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch_polygon"]
-[ext_resource type="Script" path="res://sketch_line.gd" id="sketch_line"]
 
 [node name="Shelf" type="Node2D"]
 
@@ -18,14 +17,11 @@ fill = 2
 outline = 0
 polygon = PackedVector2Array(0, 430, 82, 407, 196, 416, 288, 375, 393, 395, 480, 430, 480, 467, 393, 440, 288, 421, 196, 464, 82, 448, 0, 467)
 
-[node name="Kelp" type="Line2D" parent="."]
-script = ExtResource("sketch_line")
-default_color = Color(0.42, 0.8, 0.44, 1)
-points = PackedVector2Array(384, 396, 376, 354, 386, 315, 381, 273)
-width = 12.0
-
 [node name="Floor" type="Line2D" parent="."]
 visible = false
 points = PackedVector2Array(0, 430, 82, 407, 196, 416, 288, 375, 393, 395, 480, 430)
 width = 7.0
 default_color = Color(0.59, 0.55, 0.41, 1)
+
+[node name="KelpSpot" type="Marker2D" parent="." groups=["spawn_kelp"]]
+position = Vector2(384, 393)

@@ -9,9 +9,13 @@
 [ext_resource type="Script" path="res://sketch_polygon.gd" id="sketch_polygon"]
 [ext_resource type="AudioStream" path="res://audio/WaterLoop.mp3" id="ambient"]
 [ext_resource type="PackedScene" path="res://audio/audio_settings.tscn" id="audio_settings"]
+[ext_resource type="Shader" path="res://creature_outline.gdshader" id="outline"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_shark"]
 radius = 27.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+shader = ExtResource("outline")
 
 [node name="Dive" type="Node2D"]
 script = ExtResource("2")
@@ -135,6 +139,7 @@ shape = SubResource("CircleShape2D_shark")
 [node name="Visual" type="Node2D" parent="Shark"]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Shark/Visual"]
+material = SubResource("ShaderMaterial_outline")
 texture_filter = 4
 
 [node name="Mouth" type="Marker2D" parent="Shark/Visual"]

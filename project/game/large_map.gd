@@ -3,6 +3,7 @@ extends Node2D
 const DiveGeometry = preload("res://dive_geometry.gd")
 const SketchStyle = preload("res://sketch_style.gd")
 const SketchPolygon = preload("res://sketch_polygon.gd")
+const SeaFlora = preload("res://sea_flora.gd")
 const CELL_SIZE := 480
 const GRID_ROWS := 4
 const PLATEAU_COLUMNS := 4
@@ -36,6 +37,8 @@ const CAVE_MIN_WALK := 130.0
 ## Spawn markers are Marker2D children of tile scenes, put in one of these groups.
 const SPAWN_WRECK := &"spawn_wreck"
 const SPAWN_CHEST := &"spawn_chest"
+## The middle of a group of kelp.
+const SPAWN_KELP := &"spawn_kelp"
 ## The wreck should not lie right where the shark starts.
 const MIN_WRECK_X := 3.0 * CELL_SIZE
 ## The chest should be a real swim away from the wreck.
@@ -56,7 +59,7 @@ var crab_blocked_spans: Array[Vector2] = []
 var show_tile_boundaries := false
 var tile_bounds: Array[Rect2] = []
 ## Every spawn spot of the generated map, per group: {"position": Vector2, "flip": bool}.
-var spawn_points := {SPAWN_WRECK: [], SPAWN_CHEST: []}
+var spawn_points := {SPAWN_WRECK: [], SPAWN_CHEST: [], SPAWN_KELP: []}
 var quest_random: RandomNumberGenerator
 
 @onready var grid: Node2D = $Grid
@@ -122,6 +125,7 @@ func generate(map_seed: int) -> void:
 	# Its own random numbers, so the drawing never changes where quests appear.
 	var sketch_random := RandomNumberGenerator.new()
 	sketch_random.seed = map_seed
+	_grow_flora(map_seed)
 	_build_ground(sketch_random)
 	queue_redraw()
 	grid.queue_redraw()
@@ -372,6 +376,26 @@ func _draw() -> void:
 	if seabed.is_empty():
 		return
 	DiveGeometry.draw_water_surface(self, world_bounds.size.x)
+
+
+## Has to be added to the ground before the sand, which then covers the roots.
+func _grow_flora(map_seed: int) -> void:
+	var solids: Array[PackedVector2Array] = [seabed]
+	for cave in caves:
+		solids.append(cave.roof)
+	var quest_spots := _spawn_positions(SPAWN_WRECK) + _spawn_positions(SPAWN_CHEST)
+	var flora := SeaFlora.new()
+	$Ground.add_child(flora)
+	flora.prepare(map_seed, swim_floor_profile, solids)
+	flora.grow_kelp(_spawn_positions(SPAWN_KELP))
+	flora.scatter_props(world_bounds.size.x, quest_spots)
+
+
+func _spawn_positions(group: StringName) -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	for spot: Dictionary in spawn_points[group]:
+		positions.append(spot["position"])
+	return positions
 
 
 ## The seabed and caves in colored pencil. The tiles draw their own details on top,

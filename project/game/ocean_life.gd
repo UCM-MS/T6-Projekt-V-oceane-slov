@@ -6,6 +6,7 @@ signal hurt(amount: float)
 
 const PaperScraps = preload("res://paper_scraps.gd")
 const DiveGeometry = preload("res://dive_geometry.gd")
+const OUTLINE := preload("res://creature_outline.gdshader")
 const TORPEDO := preload("res://sprites/Torpedo.png")
 const PUFFER := [
 	preload("res://sprites/Pufferfish_Shrunk_1.png"),
@@ -65,6 +66,9 @@ func populate(width: float, player: CharacterBody2D, floor_height: Callable) -> 
 	add_child(submarine)
 	submarine.hide()
 	submarine.scale = Vector2.ONE * 0.43
+	var outline := ShaderMaterial.new()
+	outline.shader = OUTLINE
+	outline.set_shader_parameter("flip_h", true)
 	# Keep the hazards in open water, clear of cave entrances and quest sites.
 	for x in range(680, int(width) - 160, 1150):
 		var fish := Puffer.new()
@@ -74,6 +78,7 @@ func populate(width: float, player: CharacterBody2D, floor_height: Callable) -> 
 		fish.flip_h = true
 		fish.texture = PUFFER[0]
 		fish.scale = Vector2.ONE * 0.29
+		fish.material = outline
 		add_child(fish)
 		puffers.append(fish)
 	for x in range(400, int(width) - 180, 850):

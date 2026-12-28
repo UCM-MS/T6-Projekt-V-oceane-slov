@@ -50,14 +50,11 @@ outline = 1
 outline_strength = 0.9
 polygon = PackedVector2Array(172, 446, 190, 439, 212, 452, 228, 485, 212, 502, 183, 480)
 
-[node name="CavePlants" type="Line2D" parent="."]
-script = ExtResource("sketch_line")
-default_color = Color(0.52, 0.86, 0.56, 1)
-points = PackedVector2Array(128, 429, 117, 408, 132, 388, 124, 375)
-width = 7.0
-
 [node name="Floor" type="Line2D" parent="."]
 visible = false
 points = PackedVector2Array(0, 430, 66, 425, 125, 430, 172, 446, 214, 475, 258, 506, 302, 575, 340, 650, 380, 744, 420, 830, 456, 905, 480, 925)
 width = 7.0
 default_color = Color(0.385, 0.46, 0.44, 1)
+
+[node name="KelpSpot" type="Marker2D" parent="." groups=["spawn_kelp"]]
+position = Vector2(126, 430)

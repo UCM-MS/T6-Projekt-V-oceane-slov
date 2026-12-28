@@ -1,6 +1,6 @@
 extends "res://large_map.gd"
 
-# A fixed strip keeps the coral between the menu and the chest.
+# A fixed strip keeps one group of kelp between the menu and the chest.
 func _ready() -> void:
 	var column := 0
 	for scene in [KELP_BED, SHALLOW_TILES[0], SHALLOW_TILES[1], KELP_BED]:
@@ -9,6 +9,10 @@ func _ready() -> void:
 	seabed = floor_profile.duplicate()
 	seabed.append(Vector2(column * CELL_SIZE, 850))
 	seabed.append(Vector2(0, 850))
+	var flora := SeaFlora.new()
+	$Ground.add_child(flora)
+	flora.prepare(62, floor_profile, [seabed])
+	flora.grow_kelp(_spawn_positions(SPAWN_KELP))
 	var random := RandomNumberGenerator.new()
 	random.seed = 62
 	_build_ground(random)

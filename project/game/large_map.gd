@@ -128,6 +128,11 @@ func generate(map_seed: int) -> void:
 	sketch_random.seed = map_seed
 	_grow_flora(map_seed)
 	_build_ground(sketch_random)
+	var cave_flora := SeaFlora.new()
+	$Ground.add_child(cave_flora)
+	cave_flora.prepare(map_seed, floor_profile, [seabed])
+	for cave in caves:
+		cave_flora.decorate_cave(cave.ceiling, cave.interior)
 	queue_redraw()
 	grid.queue_redraw()
 

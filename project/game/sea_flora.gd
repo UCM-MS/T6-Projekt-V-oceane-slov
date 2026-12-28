@@ -170,6 +170,54 @@ func cover_walls(parent: Node2D) -> void:
 			along += random.randf_range(WALL_SPACING.x, WALL_SPACING.y)
 
 
+func decorate_cave(ceiling: PackedVector2Array, interior: PackedVector2Array) -> void:
+	# Anemones, floor barnacles, rocks, shells and starfish from the seabed palette.
+	var props := PROPS.slice(4, 20)
+	var x := ceiling[0].x + random.randf_range(45.0, 90.0)
+	while x < ceiling[-1].x - 35.0:
+		var bottom := floor_y(x)
+		var clearance := bottom - DiveGeometry.floor_y(ceiling, x)
+		var tilt := slope(x)
+		if clearance > 100.0 and absf(tilt) <= PROP_MAX_SLOPE:
+			var prop: Array = props[random.randi_range(0, props.size() - 1)]
+			var height := random.randf_range(prop[2].x, prop[2].y)
+			_add_cave_sprite(prop, Vector2(x, bottom), minf(height, clearance * 0.3), atan(tilt), interior)
+		elif clearance > 65.0 and absf(tilt) >= WALL_MIN_SLOPE:
+			_add_barnacles(Vector2(x, bottom), Vector2(1.0, tilt).normalized(), interior)
+		x += random.randf_range(85.0, 165.0)
+
+	var along := random.randf_range(50.0, 100.0)
+	for index in range(1, ceiling.size()):
+		var start := ceiling[index - 1]
+		var length := start.distance_to(ceiling[index])
+		var direction := start.direction_to(ceiling[index])
+		while along < length:
+			var spot := start + direction * along
+			if floor_y(spot.x) - spot.y > 80.0:
+				_add_barnacles(spot, -direction, interior)
+			along += random.randf_range(160.0, 290.0)
+		along -= length
+
+
+func _add_barnacles(spot: Vector2, direction: Vector2, interior: PackedVector2Array) -> void:
+	for index in random.randi_range(2, 3):
+		var art: Array = WALL_BARNACLES[random.randi_range(0, WALL_BARNACLES.size() - 1)]
+		_add_cave_sprite(art, spot, random.randf_range(18.0, 28.0), direction.angle(), interior)
+		spot += direction * random.randf_range(21.0, 27.0)
+
+
+func _add_cave_sprite(art: Array, spot: Vector2, height: float, tilt: float,
+		interior: PackedVector2Array) -> void:
+	# A cluster can run past a corner. Keep its roots on rock and its tips in water.
+	var up := Vector2.UP.rotated(tilt)
+	var root := spot - up * ROOT_DEPTH
+	if Geometry2D.is_point_in_polygon(root, interior) or not Geometry2D.is_point_in_polygon(root + up * 12.0, interior):
+		return
+	if not Geometry2D.is_point_in_polygon(root + up * height, interior):
+		return
+	_add_sprite(art, root, height, tilt, false)
+
+
 func _is_rock(point: Vector2, radius: float) -> bool:
 	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		if not solids.any(func(solid: PackedVector2Array) -> bool:
@@ -178,7 +226,7 @@ func _is_rock(point: Vector2, radius: float) -> bool:
 	return true
 
 
-func _add_sprite(art: Array, spot: Vector2, height: float, tilt: float) -> void:
+func _add_sprite(art: Array, spot: Vector2, height: float, tilt: float, embed := true) -> void:
 	var region: Rect2 = art[1]
 	var sprite := Sprite2D.new()
 	sprite.texture = art[0]
@@ -189,7 +237,7 @@ func _add_sprite(art: Array, spot: Vector2, height: float, tilt: float) -> void:
 	sprite.offset = Vector2(-region.size.x * 0.5, -region.size.y)
 	sprite.scale = Vector2.ONE * height / region.size.y
 	sprite.flip_h = random.randf() < 0.5
-	sprite.position = spot + Vector2(0.0, ROOT_DEPTH)
+	sprite.position = spot + Vector2.DOWN * ROOT_DEPTH if embed else spot
 	sprite.rotation = tilt
 	add_child(sprite)
 

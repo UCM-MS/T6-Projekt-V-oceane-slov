@@ -34,6 +34,13 @@ const PROPS := [
 	[preload("res://sprites/Urchin_1.png"), Rect2(12, 23, 100, 76), Vector2(32, 44), 0.7],
 	[preload("res://sprites/Urchin_2.png"), Rect2(28, 62, 78, 48), Vector2(24, 32), 0.7],
 ]
+const WALL_BARNACLES := [
+	[preload("res://sprites/Barnacle_Wall_1.png"), Rect2(18, 23, 86, 86)],
+	[preload("res://sprites/Barnacle_Wall_2.png"), Rect2(17, 39, 78, 58)],
+]
+const WALL_MIN_SLOPE := 1.7
+const WALL_SPACING := Vector2(70.0, 150.0)
+const WALL_SIZE := Vector2(30.0, 44.0)
 
 ## Kelp grows in big groups: their width, the space between stalks and between groups.
 const GROVE_WIDTH := Vector2(240.0, 340.0)
@@ -56,6 +63,9 @@ var random := RandomNumberGenerator.new()
 var floor_profile: PackedVector2Array
 ## Polygons of solid ground. Above a cave entrance there is none, so nothing grows there.
 var solids: Array[PackedVector2Array] = []
+## The left and right end of every group of kelp.
+var groves: Array[Vector2] = []
+var prop_spots: Array[Vector2] = []
 
 
 func prepare(plant_seed: int, profile: PackedVector2Array, ground: Array[PackedVector2Array]) -> void:
@@ -82,6 +92,7 @@ func grow_kelp(centers: Array[Vector2]) -> void:
 		if best.size() < MIN_STALKS:
 			continue
 		_grow_grove(best)
+		groves.append(Vector2(best[0], best[-1]))
 		taken = best[-1] + GROVE_GAP
 
 
@@ -91,7 +102,7 @@ func _find_stalk_spots(from: float, to: float) -> Array[float]:
 	var row: Array[float] = []
 	var x := from
 	while x < to:
-		if _is_solid(x) and absf(_slope(x)) <= KELP_MAX_SLOPE:
+		if is_solid(x) and absf(slope(x)) <= KELP_MAX_SLOPE:
 			if not row.is_empty() and x - row[-1] > MAX_STALK_GAP:
 				row = []
 			row.append(x)
@@ -106,10 +117,10 @@ func _grow_grove(spots: Array[float]) -> void:
 		# The tallest stalks are in the middle of the group.
 		var middle := sin(PI * index / (spots.size() - 1))
 		var height := lerpf(KELP_HEIGHT.x, KELP_HEIGHT.y, middle) * random.randf_range(0.75, 1.0)
-		var floor_y := _floor_y(spots[index])
-		height = minf(height, (floor_y - DiveGeometry.SURFACE_Y) * KELP_MAX_DEPTH_SHARE)
+		var ground_y := floor_y(spots[index])
+		height = minf(height, (ground_y - DiveGeometry.SURFACE_Y) * KELP_MAX_DEPTH_SHARE)
 		var kelp: Array = KELP[random.randi_range(0, KELP.size() - 1)]
-		_add_sprite(kelp, Vector2(spots[index], floor_y), height, random.randf_range(-0.06, 0.06))
+		_add_sprite(kelp, Vector2(spots[index], ground_y), height, random.randf_range(-0.06, 0.06))
 
 
 func scatter_props(width: float, quest_spots: Array[Vector2]) -> void:
@@ -117,17 +128,54 @@ func scatter_props(width: float, quest_spots: Array[Vector2]) -> void:
 	var previous := -1
 	var x := random.randf_range(40.0, 120.0)
 	while x < width - 40.0:
-		var spot := Vector2(x, _floor_y(x))
-		var slope := _slope(x)
-		if (_is_solid(x) and absf(slope) <= PROP_MAX_SLOPE and quest_spots.all(
+		var spot := Vector2(x, floor_y(x))
+		var tilt := slope(x)
+		if (is_solid(x) and absf(tilt) <= PROP_MAX_SLOPE and quest_spots.all(
 				func(quest: Vector2) -> bool: return quest.distance_to(spot) > QUEST_CLEARANCE)):
 			var index := random.rand_weighted(weights)
 			if index == previous:
 				index = (index + 1) % PROPS.size()
 			previous = index
 			var prop: Array = PROPS[index]
-			_add_sprite(prop, spot, random.randf_range(prop[2].x, prop[2].y), atan(slope))
+			prop_spots.append(spot)
+			_add_sprite(prop, spot, random.randf_range(prop[2].x, prop[2].y), atan(tilt))
 		x += random.randf_range(PROP_SPACING.x, PROP_SPACING.y)
+
+
+## Barnacles sit on the front of steep rock, so they need a parent in front of the ground.
+func cover_walls(parent: Node2D) -> void:
+	for index in floor_profile.size() - 1:
+		var from := floor_profile[index]
+		var to := floor_profile[index + 1]
+		if absf(to.y - from.y) < absf(to.x - from.x) * WALL_MIN_SLOPE:
+			continue
+		var length := from.distance_to(to)
+		var direction := from.direction_to(to)
+		var along := random.randf_range(20.0, 60.0)
+		while along < length - 15.0:
+			var size := random.randf_range(WALL_SIZE.x, WALL_SIZE.y)
+			# The floor goes from left to right, so the rock is on its right-hand side.
+			var spot := from + direction * along + direction.orthogonal() * -size * 0.55
+			if _is_rock(spot, size * 0.45):
+				var art: Array = WALL_BARNACLES[random.randi_range(0, WALL_BARNACLES.size() - 1)]
+				var sprite := Sprite2D.new()
+				sprite.texture = art[0]
+				sprite.region_enabled = true
+				sprite.region_rect = art[1]
+				sprite.scale = Vector2.ONE * size / art[1].size.x
+				sprite.position = spot
+				sprite.rotation = random.randf_range(-0.5, 0.5)
+				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				parent.add_child(sprite)
+			along += random.randf_range(WALL_SPACING.x, WALL_SPACING.y)
+
+
+func _is_rock(point: Vector2, radius: float) -> bool:
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		if not solids.any(func(solid: PackedVector2Array) -> bool:
+				return Geometry2D.is_point_in_polygon(point + side * radius, solid)):
+			return false
+	return true
 
 
 func _add_sprite(art: Array, spot: Vector2, height: float, tilt: float) -> void:
@@ -146,17 +194,17 @@ func _add_sprite(art: Array, spot: Vector2, height: float, tilt: float) -> void:
 	add_child(sprite)
 
 
-func _floor_y(x: float) -> float:
+func floor_y(x: float) -> float:
 	return DiveGeometry.floor_y(floor_profile, x)
 
 
-func _slope(x: float) -> float:
-	return (_floor_y(x + 12.0) - _floor_y(x - 12.0)) / 24.0
+func slope(x: float) -> float:
+	return (floor_y(x + 12.0) - floor_y(x - 12.0)) / 24.0
 
 
-func _is_solid(x: float) -> bool:
+func is_solid(x: float) -> bool:
 	for side: float in [-14.0, 0.0, 14.0]:
-		var point := Vector2(x + side, _floor_y(x + side) + 4.0)
+		var point := Vector2(x + side, floor_y(x + side) + 4.0)
 		if not solids.any(func(solid: PackedVector2Array) -> bool:
 				return Geometry2D.is_point_in_polygon(point, solid)):
 			return false

@@ -20,9 +20,10 @@ void vertex() {
 	tint = COLOR;
 }
 
-vec4 paper(sampler2D art, vec2 uv, vec4 region) {
-	vec2 inside = step(region.xy, uv) * step(uv, region.xy + region.zw);
-	return texture(art, uv) * inside.x * inside.y;
+// 1 inside the drawing's part of the texture, 0 outside.
+float inside(vec2 uv, vec4 region) {
+	vec2 both = step(region.xy, uv) * step(uv, region.xy + region.zw);
+	return both.x * both.y;
 }
 
 void fragment() {
@@ -30,13 +31,15 @@ void fragment() {
 	vec4 region = vec4(REGION_RECT.xy, abs(REGION_RECT.zw));
 	vec2 direction = vec2(flip_h ? -1.0 : 1.0, 1.0);
 	vec2 uv = region.xy + region.zw * 0.5 + local * direction * TEXTURE_PIXEL_SIZE;
-	vec4 art = paper(TEXTURE, uv, region);
+	vec4 art = texture(TEXTURE, uv) * inside(uv, region);
 	float edge = 0.0;
 	for (int i = 0; i < 16; i++) {
 		float angle = float(i) * TAU / 16.0;
 		vec2 step_uv = vec2(cos(angle), sin(angle)) * margin * TEXTURE_PIXEL_SIZE;
-		edge = max(edge, paper(TEXTURE, uv + step_uv, region).a);
-		edge = max(edge, paper(TEXTURE, uv + step_uv * 0.5, region).a);
+		vec2 far = uv + step_uv;
+		vec2 near = uv + step_uv * 0.5;
+		edge = max(edge, texture(TEXTURE, far).a * inside(far, region));
+		edge = max(edge, texture(TEXTURE, near).a * inside(near, region));
 	}
 	edge = smoothstep(0.25, 0.75, edge);
 	float alpha = art.a + edge * (1.0 - art.a);

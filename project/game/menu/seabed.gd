@@ -9,7 +9,7 @@ func _ready() -> void:
 	seabed = floor_profile.duplicate()
 	seabed.append(Vector2(column * CELL_SIZE, 850))
 	seabed.append(Vector2(0, 850))
-	var flora := SeaFlora.new()
+	flora = SeaFlora.new()
 	$Ground.add_child(flora)
 	flora.prepare(62, floor_profile, [seabed])
 	flora.grow_kelp(_spawn_positions(SPAWN_KELP))

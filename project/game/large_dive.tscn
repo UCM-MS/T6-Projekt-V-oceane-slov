@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://menu/bubbles.gd" id="bubbles"]
 [ext_resource type="Script" path="res://ocean_life.gd" id="life"]
 [ext_resource type="Script" path="res://hunger_bar.gd" id="hunger"]
+[ext_resource type="Script" path="res://small_animals.gd" id="animals"]
 
 [node name="LargeDive" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -27,6 +28,9 @@ script = ExtResource("bubbles")
 [node name="Outlines" type="Node2D" parent="World/LargeMap"]
 
 [node name="Grid" type="Node2D" parent="World/LargeMap"]
+
+[node name="SmallAnimals" type="Node2D" parent="World"]
+script = ExtResource("animals")
 
 [node name="OceanLife" type="Node2D" parent="World"]
 script = ExtResource("life")

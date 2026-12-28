@@ -72,6 +72,7 @@ func _ready() -> void:
 	minimap.setup(map.world_bounds, terrain, shark, quest)
 	$World/LargeMap/Bubbles.setup(_floor_height, DiveGeometry.SURFACE_Y, map_end.x)
 	$World/OceanLife.populate(map_end.x, shark, _floor_height)
+	$World/SmallAnimals.populate(map_end.x, shark, map.flora)
 	$World/OceanLife.fed.connect(_on_snack)
 	$World/OceanLife.hurt.connect(_on_hurt)
 	hunger.starved.connect(_on_starved)
@@ -122,6 +123,7 @@ func _physics_process(delta: float) -> void:
 			return
 	_update_sushi()
 	$World/OceanLife.advance(delta)
+	$World/SmallAnimals.advance(delta)
 	hunger.advance(delta)
 	if hunger.food > 0.0:
 		super(delta)

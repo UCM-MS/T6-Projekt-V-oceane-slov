@@ -61,6 +61,7 @@ var tile_bounds: Array[Rect2] = []
 ## Every spawn spot of the generated map, per group: {"position": Vector2, "flip": bool}.
 var spawn_points := {SPAWN_WRECK: [], SPAWN_CHEST: [], SPAWN_KELP: []}
 var quest_random: RandomNumberGenerator
+var flora: SeaFlora
 
 @onready var grid: Node2D = $Grid
 
@@ -384,11 +385,12 @@ func _grow_flora(map_seed: int) -> void:
 	for cave in caves:
 		solids.append(cave.roof)
 	var quest_spots := _spawn_positions(SPAWN_WRECK) + _spawn_positions(SPAWN_CHEST)
-	var flora := SeaFlora.new()
+	flora = SeaFlora.new()
 	$Ground.add_child(flora)
 	flora.prepare(map_seed, swim_floor_profile, solids)
 	flora.grow_kelp(_spawn_positions(SPAWN_KELP))
 	flora.scatter_props(world_bounds.size.x, quest_spots)
+	flora.cover_walls($Outlines)
 
 
 func _spawn_positions(group: StringName) -> Array[Vector2]:

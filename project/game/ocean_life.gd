@@ -130,12 +130,15 @@ func _update_puffer(fish: Puffer, delta: float) -> void:
 	var spiky := fish.inflation > 0.5
 	var push := away if away.length() > 1 else Vector2.UP
 	if shark.mouth.global_position.distance_to(fish.global_position) < 30 + 16 * fish.inflation:
-		if not spiky:
+		if spiky:
+			# The spikes hurt and the fish stays alive.
+			if shark.bump(push):
+				fish.rest = REST_TIME
+				hurt.emit(SPIKE_BITE_DAMAGE)
+		# It deflates after a sting, so it must not be swallowed by the same collision.
+		elif shark.bump_cooldown <= 0.0:
 			_eat_puffer(fish)
 			fed.emit(PUFFER_FOOD)
-		elif shark.bump(push):
-			_eat_puffer(fish)
-			hurt.emit(SPIKE_BITE_DAMAGE)
 	elif spiky and away.length() < 60 and shark.bump(push):
 		fish.rest = REST_TIME
 		hurt.emit(SPIKE_TOUCH_DAMAGE)
